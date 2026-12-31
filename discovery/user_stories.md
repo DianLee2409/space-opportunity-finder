@@ -2,179 +2,249 @@
 
 ## Purpose
 
-This document triangulates the manual and AI discovery analyses, records assumptions where the source evidence is insufficient, and switches to deductive requirements engineering for a **self-contained Python Flask + SQLite web application in Docker**. It uses the static-dataset and no-runtime-scraping constraints supplied for this phase.
+This document triangulates the manual and AI discovery analyses and converts the resulting needs into deductive requirements for a self-contained Python Flask + SQLite web application in Docker. It uses the UCS Satellite Database, static data only, no live scraping, and no runtime API calls.
 
-## 1. Triangulation: Manual versus AI
+## 1. Inductive baseline triangulated across all three interviews
+
+### 1.1 Top recurring commercial pain points
+
+1. **Launch access and predictable deployment timing are constrained.** Small-satellite operators need suitable launch options, target-orbit access, and cadence. Maximin describes launch constraints, rideshare delays, and the value of prompt constellation deployment. `01_stan_maximin_latitude.txt`, lines 4, 12, and 24.
+2. **Commercial gaps are difficult to discover and validate.** Söhnlein describes opportunities with no suitable team or approach and the difficulty of seeing them from outside the sector; D'Angelo calls for evidence of a real market, unmet need, low competition, and differentiation. `03_guillermo_sohnlein_sbp101.txt`, lines 99, 102, and 109; `02_michael_dangelo_phantom_space.txt`, lines 151 and 181.
+3. **A long-term vision needs a credible near-term path to revenue.** Söhnlein emphasizes a realistic near-term business model and technology roadmap; D'Angelo emphasizes credible risks, time, resources, and the path from development to revenue and profit. `03_guillermo_sohnlein_sbp101.txt`, lines 42 and 54; `02_michael_dangelo_phantom_space.txt`, lines 177-183.
+4. **Headline launch price is not the full commercial cost of reaching orbit.** Waiting, early shipment, integration, wrong-orbit performance, and revenue delay matter alongside the stated price. `01_stan_maximin_latitude.txt`, line 12.
+
+### 1.2 Target Software Design Persona
+
+**Commercial Space Opportunity Analyst**
+
+- **Role:** Venture-studio, investment, or launch-strategy analyst assessing commercial satellite demand and possible market-entry gaps.
+- **Background:** Needs to interpret a specialized space market for a venture team, investor, founder, or launch operator; may also evaluate specific constellation deployment needs. `03_guillermo_sohnlein_sbp101.txt`, lines 90 and 109; `02_michael_dangelo_phantom_space.txt`, lines 151 and 177; `01_stan_maximin_latitude.txt`, lines 20 and 24.
+- **Goals:** Find commercial niches that fit an investment or business thesis, assess whether existing teams and approaches serve them, and trace recommendations to observable demand, provider concentration, and regional evidence. For a constellation case, assess mass, orbit, schedule, and launch fit.
+- **Frustrations/Hassles:** The space sector is a “black box” to experienced people entering from other industries; gaps and suitable teams can be hard to identify; long-term visions need near-term commercial steps; and launch access, orbit, and timing can constrain deployment. `03_guillermo_sohnlein_sbp101.txt`, lines 42, 54, 99, and 109; `01_stan_maximin_latitude.txt`, lines 4 and 24.
+
+### 1.3 Software Design Scenarios
+
+**Scenario 1: Compare constellation launch options**
+
+- **Actor:** Commercial Space Opportunity Analyst.
+- **Context:** The operator has 10-20 satellites of about 200 kg and needs deployment to specific orbital planes for Earth-observation or remote-sensing use. `01_stan_maximin_latitude.txt`, line 24.
+- **Trigger:** Existing rideshare or launch schedules cannot meet the desired orbit or deployment period.
+- **Main Flow:** Enter satellite count, mass, target orbit or orbital plane, and deployment period; compare matching options by fit, orbit, availability, and schedule-related costs; show known vehicle qualification or launch status.
+- **Alternative Flow:** If no option meets the requirements, narrow the closest available orbital plan or return a no-match result identifying the unmet constraint.
+- **Outcome:** The actor selects or excludes an option based on vehicle fit, orbit, timing, and available commercial factors rather than headline price alone.
+
+**Scenario 2: Prepare evidence for an aerospace investment or market decision**
+
+- **Actor:** Commercial Space Opportunity Analyst with a venture-studio, investment, or launch-strategy team.
+- **Context:** A startup must explain market need, competitor concentration, development maturity, schedule and resources, risks, and the path to revenue and profit. `02_michael_dangelo_phantom_space.txt`, lines 177-183.
+- **Trigger:** The team must decide whether to request investment or present a funding case.
+- **Main Flow:** Record the market, competitors, customer need, timing, remaining work, resources, risks, revenue, and profit evidence; let a reviewer identify missing or unsupported information.
+- **Alternative Flow:** Mark missing customer, competitor, schedule, or resource evidence as incomplete.
+- **Outcome:** The reviewer receives a traceable market-readiness case rather than an unsupported forecast.
+
+## 2. Triangulation: Manual versus AI
 
 ### Items captured by the manual notes but missed or underdeveloped in the AI output
 
-- **European launch market fragmentation:** The manual notes capture nationally subsidised launchers in France, the UK, Germany, and Spain competing for grants rather than commercial competitiveness, plus the contrast with the US and India. The AI output mentions Europe being behind and the need to compete, but it does not capture this regional fragmentation as a separate finding.
-- **Post-first-launch survival and repeatable cadence:** The manual notes identify that a first orbital flight is not enough and cite Astra and Virgin Orbit as examples of companies needing sustainable production. The AI output discusses launch cadence and reliability generally but does not model the "post-first-launch" survival requirement.
-- **Incumbent economics and cadence detail:** The manual notes capture Rocket Lab Electron's $7.5-$8.5M headline cost, approximately $7M COGS, profitability problem, and around 25 flights per year. The AI output captures the $7.5-$8.5M range and cadence concern, but not the COGS or post-launch profitability distinction.
-- **Geographic operator concentration:** The manual notes add US dominance, European fragmentation, and emerging hubs such as New Zealand. The AI output mentions European launch constraints but does not add regional concentration or an operator concentration gap.
-- **Ecosystem cascade:** The manual notes describe Rocket Lab in New Zealand creating manufacturing talent, supply chains, investor confidence, and follow-on ventures. The AI output does not capture this ecosystem effect.
-- **FAA and regulatory shock risk:** The manual notes link FAA/NTSB regulatory scrutiny and the Reno accident to investor withdrawal and company survival. The AI output captures investor hesitation generally but not this FAA/regulatory failure mode.
-- **Asteroid-market economics:** The manual notes warn that a hyped multi-trillion-dollar asteroid narrative can ignore terrestrial market economics and oversupply. The AI output does not include this warning.
-- **Stakeholder breadth:** The manual notes identify institutional policymakers, investors, venture studios, pre-seed/seed analysts, regulators, and non-space executives. The AI persona is narrower and is centred on constellation procurement.
-- **Data-model and testable product context:** The manual notes explicitly connect the app concept to Kaggle launch missions and FAA commercial-space data. The AI output describes software scenarios but does not specify the static dataset sources or how data can be searched and compared.
-- **Opportunity-discovery question:** The manual notes propose an actionable Commercial Opportunity Score or market-entry recommendation. The AI output does not define or recommend such a score.
+- European market fragmentation and the contrast between subsidised European launch efforts and the US domestic market.
+- Post-first-launch survival and the need for repeatable production cadence.
+- Incumbent cost, cadence, and profitability detail.
+- Geographic operator concentration and the ecosystem-cascade effect.
+- Regulatory and safety shock risk.
+- Asteroid-market economics and the oversupply risk of a highly hyped narrative.
+- A wider stakeholder set, particularly policymakers and regulators; the AI output focuses mainly on analyst, founder, investor, and venture-studio needs.
+- A static-data product context for comparing launch vehicles, regions, satellite mass, orbits, purposes, and operator concentration.
+- The idea of translating descriptive data into a clearly labelled market-gap view or market-entry recommendation.
 
 ### Items captured by the AI output but missed or underdeveloped in the manual notes
 
-- **Strict evidence citations:** The AI output separately cites interviewee, transcript filename, and line or section for findings and interpretations.
-- **Structured inductive interpretation separation:** The AI output labels interpretations and distinguishes them from direct findings.
-- **Persona detail:** The AI output specifies Role, Background, Goals, and Frustrations/Hassles for a constellation program and procurement lead.
-- **Sommerville and Sawyer scenario structure:** The AI output provides Actor, Context, Trigger, Main Flow, Alternative Flow, and Outcome.
-- **MoSCoW and testable acceptance criteria:** The AI output turns the findings into prioritized stories with Given/When/Then-style checks.
-- **Insufficient-evidence handling:** The AI output explicitly marks the Guillermo transcript as lacking usable interview evidence.
+- Transcript, interviewee, and line-level evidence citations.
+- Explicit separation of direct findings and interpretations.
+- The Role, Background, Goals, and Frustrations/Hassles persona structure.
+- Actor, Context, Trigger, Main Flow, Alternative Flow, and Outcome scenarios.
+- MoSCoW priorities and testable acceptance criteria.
+- Transcript-level citations and a structured scenario/acceptance-criteria treatment of findings that the manual notes also identify, including Söhnlein's venture-studio opportunity search and near-term-roadmap need.
 
 ### Triangulated agreement
 
-Both analyses agree on these core needs:
-
-- Launch access is constrained and predictable cadence is commercially important.
-- Headline launch price is insufficient; schedule, integration, orbit, and revenue delay affect total cost.
-- Investors need a credible market gap analysis, differentiation evidence, schedule/budget realism, and a path to revenue.
+- Launch access and predictable cadence are commercially important.
+- Schedule, integration, orbit, and deployment delay affect commercial decisions.
+- Investors need credible market evidence, differentiation, schedule realism, and a path to revenue.
 - Small-satellite operators and aerospace founders or investors are important actors.
-- The app should reduce strategic uncertainty using structured, evidence-based information rather than unsupported forecasts.
+- The app should reduce uncertainty through structured, evidence-based static data.
+- Söhnlein's full transcript is available and has been analysed alongside Maximin's and D'Angelo's. His venture-studio and near-term-roadmap findings are transcript-supported, not assumptions.
+- All three interviews treat launch/space transportation as an important enabler or constraint for commercial space: Maximin describes access, orbit, and cadence constraints; D'Angelo discusses the launch ecosystem and commercialization risks; Söhnlein identifies reliable, high-cadence transportation as foundational to other space markets. `01_stan_maximin_latitude.txt`, lines 4 and 24; `02_michael_dangelo_phantom_space.txt`, lines 151 and 177; `03_guillermo_sohnlein_sbp101.txt`, lines 11 and 54.
+- Maximin specifically describes schedule, integration, orbit, and deployment-delay trade-offs. The other interviews support broader market and venture analysis, but do not independently establish those launch-cost details.
+- D'Angelo and Söhnlein both support credible gap discovery: D'Angelo emphasizes existing/probable demand, low competition, and differentiation; Söhnlein emphasizes finding opportunities with no suitable team or approach. Neither interview supplies quantitative thresholds for identifying such gaps.
+- The three interviews inform different, complementary actors: satellite operators and launch providers (Maximin), founders and investors (D'Angelo), and venture studios, investors, and experienced non-space executives (Söhnlein).
+- UCS can quantify observed satellite-record demand, purpose, provider concentration, and operator/launch geography. It cannot establish current launch capacity, unserved customer intent, team quality, launch price, or future profitability; results must be presented as evidence-backed indicators rather than verified market facts or forecasts.
 
-## 2. Assumptions and evidence gaps
+## 3. Data Scope and Assumptions
 
-The following items cannot be treated as findings until supporting evidence or supplied data is available.
+- The primary dataset is the **UCS Satellite Database**. The manual notes specify approximately **7,560 active satellites**, with the dataset paused as of **1 May 2023**.
+- The data is treated as a static snapshot; the application shall not fetch or update UCS records at runtime.
+- Data-bearing fields used by the application are:
+  - `Launch Mass (kg)`
+  - `Class of Orbit`
+  - `Type of Orbit`
+  - `Users`
+  - `Purpose`
+  - `Launch Vehicle`
+  - `Launch Site`
+  - `Operator/Owner`
+  - `Country of Operator/Owner`
+  - `Date of Launch`
+- **Assumption:** `Launch Mass (kg)` and `Date of Launch` may contain missing or inconsistent values. The app shall label unknown values and exclude unknown values from calculations rather than guess or zero-fill them.
+- **Assumption:** UCS includes no direct launch-cost field. The app shall not present launch price as a UCS-derived metric.
+- Commercial opportunity is therefore measured with transparent proxy metrics: 50-200 kg mass-class demand, launch-provider concentration, launch-site and operator regional gaps, commercial share by `Users`, purpose mix, and growth trends by `Date of Launch`.
+- The 50-200 kg range is a configurable analysis default derived from interview context, not a universal rule. UCS counts are evidence of observed satellite records, not a direct measure of total addressable demand, available launch capacity, or unmet customer intent.
+- A market-entry recommendation is a transparent rule-based interpretation of descriptive UCS proxy metrics, not a black-box financial forecast, proof that a niche is underserved, or an investment recommendation. UCS has no direct launch-cost field; no launch cost, revenue, profitability, or investment return may be inferred from it.
+- The UCS snapshot is limited to records available when it was paused. Launches and satellite data after 1 May 2023 are outside scope.
+- The UCS licence permits use with attribution; the app shall display a data source/attribution notice and preserve source provenance.
 
-- **Insufficient evidence in transcripts:** The `03_guillermo_sohnlein_sbp101.txt` file contains only a countdown and a brief episode title, not an interview. The venture-studio, outside-talent, black-box, passive-deal-flow, and near-term revenue claims in the manual notes must be labelled as assumptions; they are not transcript findings.
-  - **Required assumption to proceed:** For testing, assume a source transcript or directly verifiable text will be supplied and will support those claims.
-- **Automatic-speech-recognition corrections:** The manual notes treat "IR in group", "Zia", "right chair", and "evolution atmosphere" as ArianeGroup, Zephyr, rideshare, and Venusian atmosphere. These corrections are helpful but were not independently established in the transcript evidence.
-  - **Required assumption to proceed:** Keep transcript quotations verbatim. Use corrected names only as data-label assumptions, not as newly evidenced facts.
-- **Exact opportunity-score formula:** Neither transcript nor dataset specification defines thresholds for operator concentration, mission failure rate, minimum annual cadence, or an attractive market gap.
-  - **Required assumption to proceed:** Until KPIs are supplied, do not implement a predictive score. Use transparent filters and separate descriptive metrics, clearly marked for stakeholder review.
-- **Data field availability:** The user supplied no source files or schema for the static launch dataset.
-  - **Required assumption to proceed:** The implementation should accept a versioned seed fixture/CSV, and missing fields must remain visible as "unknown" rather than being fabricated.
-- **FAA data scope:** The manual notes discuss FAA records and spaceports, but no FAA dataset or transcript requirement identifies the exact fields or coverage needed.
-  - **Required assumption to proceed:** Treat FAA fields as optional dataset columns. No FAA/regulatory conclusions are produced unless matching static data is actually supplied.
-- **Exact 50-200 kg software boundary:** The transcript supports this as a market range under discussion, not a universal rule for every launch opportunity.
-  - **Required assumption to proceed:** Implement the range as a configurable filter default, not as an immutable classification of all market opportunities.
-- **Quantitative UI thresholds:** The transcript does not specify response times, page sizes, chart defaults, or screen layouts.
-  - **Required assumption to proceed:** Use an accessible responsive table-and-filter interface and a lightweight chart; select exact values as engineering defaults during design.
+## 4. Assumptions and Evidence Gaps
 
-## 3. Deductive constraints R1-R5
+- **Evidence status:** The full transcript `03_guillermo_sohnlein_sbp101.txt` has been analysed. Its venture-studio search for uncovered opportunities, outside-talent “black box,” and near-term business-model/roadmap findings are transcript-supported. Claims about market size, whether a specific niche is actually underserved, and whether a venture would succeed remain unverified by the interviews and UCS snapshot.
+- **Required assumption to proceed:** Label transcript-derived findings, UCS-derived measurements, and product assumptions separately. Do not present assumptions or proxy measures as verified findings.
+- **Automatic-speech-recognition corrections:** ArianeGroup, Zephyr, rideshare, and Venusian atmosphere may be intended corrections, but the transcript remains the source of verbatim quotations.
+- **Required assumption to proceed:** Keep transcript quotations verbatim. Use corrected entity names only in data labels or explanatory text, never as a substitute for a quotation.
+- **Recommendation thresholds:** None of the interviews defines numeric thresholds or weights for demand volume, concentration, regional gaps, or an attractive market-entry opportunity.
+- **Required assumption to proceed:** R1.5 must use explicit, documented, user-visible rules and assumptions. It may rank evidence-based opportunities, but must not imply predictive certainty, invent thresholds as interview findings, or present a financial forecast.
+- **Data schema:** The source CSV or export may vary in column naming or formatting.
+- **Required assumption to proceed:** Define a versioned import mapping for the listed UCS fields and reject unsupported or missing required schema fields with a clear error.
 
-### R1 - Self-contained Flask/SQLite runtime
+## 5. Requirements R1-R5
 
-**Description:** The system shall run as a Dockerized, server-rendered Python Flask application backed by SQLite, with static seed data bundled or mounted read-only before startup.
+### R1 - Functional core
 
-**Constraints:**
-- No live scraping, external API call, external analytics service, or internet dependency is permitted during normal runtime.
-- SQLite is the default and only application data store.
-- The application shall expose no write-oriented product workflow unless it is local, bounded, and documented; source records shall remain static.
-- Flask routes shall use server-side templates or a small API returning JSON for data-backed views.
+#### R1.1 Static dataset ingestion and record browsing
 
-**Design stories:**
-- **R1-US1 Must:** As a user, I want to open the app in a container at a documented local address so that I can browse the static dataset without external services.
-- **Acceptance:**
-  - Given a Docker build using the supplied Docker configuration, when the container starts, then HTTP port 5000 is bound or mapped to the host.
-  - Given no internet connection, when the home page is requested, then the application renders from bundled/static SQLite data.
-- **R1-US2 Should:** As a maintainer, I want a health endpoint so that container orchestration can confirm the app is responsive.
-- **Acceptance:**
-  - A health request returns an HTTP 200 only when Flask can open the SQLite database.
-  - A database failure is returned as unhealthy rather than represented as an empty dataset.
+**Description:** The system shall import a versioned UCS snapshot into SQLite and provide a browsable record view.
 
-### R2 - Static dataset and scale
+- **R1.1-US1 Must:** As a market researcher, I want to browse UCS records so that I can inspect the static satellite population.
+  - **Acceptance:** Given a successful import of at least 2,000 records, the index returns a page of records and reports the total and filtered counts.
+  - **Acceptance:** A record detail shows the listed UCS fields and labels missing values as unknown.
+- **R1.1-US2 Must:** As a maintainer, I want deterministic seed import so that rebuilds preserve the snapshot.
+  - **Acceptance:** Importing the same source file and version produces the same schema and record count.
+  - **Acceptance:** Import errors identify the missing or incompatible UCS field mapping.
 
-**Description:** The deployed application shall contain at least 2,000 launch or opportunity records and remain responsive for local/interactive filtering.
+#### R1.2 Small-satellite mass filtering
 
-**Constraints:**
-- Data sources shall be preprocessed before runtime; the app shall not scrape or transform live feeds.
-- SQLite seed import shall be repeatable and deterministic for the same source archive.
-- The schema shall support historical mission/launch records and common dimensions such as date, operator, vehicle, country/region, orbit, payload, outcome, and source note; optional fields shall remain nullable.
-- The app shall paginate large result sets and shall not load the full table into every request.
+**Description:** The system shall identify the 50-200 kg small-satellite niche and permit configurable mass-range analysis.
 
-**Design stories:**
-- **R2-US1 Must:** As a market researcher, I want to view at least 2,000 static records so that I can analyse launch patterns at meaningful scale.
-- **Acceptance:**
-  - An automated import check reports at least 2,000 imported records.
-  - The UI reports the total and filtered record count.
-- **R2-US2 Must:** As a market researcher, I want pagination and server-side filtering so that large result sets remain usable.
-- **Acceptance:**
-  - A filtered request returns only matching records plus stable pagination metadata.
-  - Changing a filter resets to the first page.
-- **R2-US3 Should:** As a researcher, I want to sort and filter by the available columns so that I can compare operators, regions, vehicles, outcomes, years, and known payload or orbit fields.
-- **Acceptance:**
-  - Supported sort/filter controls correspond only to real database columns.
-  - Missing or unknown values are displayed and are not silently interpreted as success, failure, or market fit.
+- **R1.2-US1 Must:** As a launch strategist, I want to filter by `Launch Mass (kg)` so that I can isolate the 50-200 kg default niche.
+  - **Acceptance:** The default range is 50-200 kg inclusive and can be changed in the filter controls.
+  - **Acceptance:** Records with unknown, negative, or nonnumeric mass values are excluded from the niche calculation and counted as missing.
+- **R1.2-US2 Should:** As a market researcher, I want mass ranges alongside orbit and purpose so that I can inspect satellite niches.
+  - **Acceptance:** The filter combines mass, orbit, purpose, user type, region, operator, and launch vehicle using AND semantics.
 
-### R3 - Offline reproducibility and Docker deployment
+#### R1.3 Orbit, purpose, and user analysis
 
-**Description:** A clean build on a Docker host shall reproduce the application and seed data without runtime network access.
+**Description:** The system shall filter and aggregate records by orbit class/type, purpose, and commercial/government/military user type.
 
-**Constraints:**
-- The Docker image shall pin a suitable Python base image and package versions in a lock or equivalent reproducible mechanism.
-- The image/build process shall not depend on runtime package downloads.
-- The SQLite database shall be generated or copied into the image/container before serving traffic.
-- Container configuration shall use environment variables only for non-secret runtime settings such as host, port, database path, and pagination size.
-- The app shall be runnable with a documented single-container command or Compose configuration.
+- **R1.3-US1 Must:** As a market-entry analyst, I want to compare 50-200 kg satellites by `Class of Orbit` and `Type of Orbit` so that I can identify orbit-specific demand.
+  - **Acceptance:** Results retain separate class and type values and do not merge values that are explicitly different.
+  - **Acceptance:** Unknown orbit values remain visible and are excluded from orbit totals with a missing-value count.
+- **R1.3-US2 Must:** As a venture analyst, I want to compare `Users` and `Purpose` so that I can distinguish commercial from government or military demand.
+  - **Acceptance:** `Users` and `Purpose` show the source values or a combined value if the source contains a multi-category field.
+  - **Acceptance:** The commercial-share denominator is the matching population with known `Users` values.
 
-**Design stories:**
-- **R3-US1 Must:** As a deployer, I want one documented container workflow so that I can start the app locally or on a private host.
-- **Acceptance:**
-  - A clean environment can build and start the app using the documented Docker command.
-  - The documented command exposes the web interface on the host.
-- **R3-US2 Must:** As a deployer, I want rebuilds to preserve the same seed dataset and application version.
-- **Acceptance:**
-  - Rebuilding from the same source archive and image lock produces the same record count and schema.
-  - The UI or build output identifies the dataset and application versions.
-- **R3-US3 Should:** As a maintainer, I want startup to verify schema, row count, and required indices.
-- **Acceptance:**
-  - Startup fails clearly if required tables or minimum row count are absent.
-  - Startup logs do not silently substitute an empty or unrelated database.
+#### R1.4 Provider, site, and regional concentration
 
-### R4 - Data quality, provenance, and uncertainty
+**Description:** The system shall aggregate `Launch Vehicle`, `Launch Site`, `Operator/Owner`, and `Country of Operator/Owner` to expose concentration and regional gaps.
 
-**Description:** The app shall preserve source provenance and uncertainty for every static record and derived descriptive metric.
+- **R1.4-US1 Must:** As a launch strategist, I want to rank launch vehicles and launch sites for a filtered population.
+  - **Acceptance:** Ranking shows record count and percentage of known values for each vehicle or site.
+  - **Acceptance:** Unknown vehicles and sites are reported separately and excluded from the ranking denominator unless explicitly included.
+- **R1.4-US2 Must:** As a market analyst, I want operator and country concentration views.
+  - **Acceptance:** Operator and country views show names, counts, and shares for the current filter.
+  - **Acceptance:** Regional summaries use `Country of Operator/Owner` only and do not infer an owner country from launch site or company name.
+- **R1.4-US3 Should:** As a market-entry analyst, I want to track commercial growth trends by `Date of Launch`.
+  - **Acceptance:** Annual counts use valid launch dates and state the number of unknown launch dates.
+  - **Acceptance:** Growth metrics include the visible date range and do not extrapolate beyond 1 May 2023.
 
-**Constraints:**
-- Displayed records shall retain source name, source record identifier or row reference, import date, and data-as-of date where available.
-- Unknown values shall be stored and displayed as unknown, rather than being converted to zero or guessed.
-- Derived metrics such as operator count, success rate, launch cadence, or regional concentration shall state the filtered population and record-coverage denominator.
-- No commercial opportunity, licence status, or market score shall be shown unless based on supplied, visible source fields.
-- An evidence/assumption indicator shall distinguish transcript-derived findings from dataset-derived observations.
+#### R1.5 Transparent Rule-Based Market Opportunity & Entry Recommendation Engine
 
-**Design stories:**
-- **R4-US1 Must:** As a user, I want each result to show its source and coverage so that I can assess whether a comparison is reliable.
-- **Acceptance:**
-  - A record detail view shows source metadata and available source identifiers.
-  - Unknown outcome or payload fields are labelled unknown.
-- **R4-US2 Must:** As a market analyst, I want summary metrics to disclose the records included and missing values.
-- **Acceptance:**
-  - Each summary states the filtered record count and missing-data count.
-  - Success-rate and concentration calculations exclude unknown or ineligible values and state the denominator.
-- **R4-US3 Should:** As a market analyst, I want to distinguish evidence from assumptions.
-- **Acceptance:**
-  - The interface supports an evidence label of transcript, static dataset, or assumption.
-  - Assumptions are displayed with an explicit assumption notice and are not styled as verified findings.
+**Description:** The system shall diagnose candidate underserved commercial niches and produce ranked Market-Entry Recommendations using explicit, user-visible rules over UCS-derived proxy measures. This is a transparent decision-support feature, not a black-box financial forecast. UCS contains no direct launch-cost field, so recommendations shall not estimate or imply launch cost, revenue, profitability, or investment return.
 
-### R5 - Usability, security, and maintainability
+- **R1.5-US1 Must:** As a venture-studio or investment analyst, I want ranked Market-Entry Recommendations for commercial mass/orbit/purpose niches so that I can prioritize gaps for further validation.
+  - **Acceptance:** Each candidate niche reports its matching satellite-record volume, commercial share and denominator, relevant launch-provider concentration (including Top-2 share and/or HHI where data permits), and available operator-country and launch-site/regional coverage.
+  - **Acceptance:** The engine applies documented rules to those measures, such as qualifying commercial demand volume, high provider concentration, and commercial demand in a region with limited observed operator or launch-site coverage.
+  - **Acceptance:** The ranked list states the applied rule outcomes and rank rationale in plain English, with links or filters to the underlying records and aggregates.
+- **R1.5-US2 Must:** As an analyst reviewing a recommendation, I want to inspect its logic and assumptions so that I can distinguish measured evidence from interpretation.
+  - **Acceptance:** The UI or accompanying documentation exposes each threshold, ranking/precedence rule, denominator, missing-data treatment, and assumption used; thresholds are explicitly labelled as product assumptions, not interview-derived facts.
+  - **Acceptance:** Missing or insufficient evidence is shown as unknown/requires verification and cannot count as evidence of an underserved gap.
+  - **Acceptance:** Recommendations describe UCS-record patterns as proxies and do not claim that a niche is definitively underserved, that launch capacity is available, or that a venture is financially viable.
+- **R1.5-US3 Must:** As an analyst, I want to understand the limits of each recommendation so that I can plan follow-up research.
+  - **Acceptance:** Each recommendation states that UCS is a static snapshot through 1 May 2023 and that no direct launch costs, customer intent, current capacity, team coverage, or post-snapshot activity are measured.
+  - **Acceptance:** No output is called a financial forecast, and no launch cost, revenue, or return is calculated from UCS fields.
 
-**Description:** The app shall provide a small, accessible, maintainable interface for filtering, comparing, and reviewing static market data without adding an unjustified external-service or authentication dependency.
+### R2 - Browser interaction
 
-**Constraints:**
-- The interface shall use semantic HTML, keyboard-accessible controls, visible labels, and responsive layouts.
-- Application logs shall avoid secrets and must not emit full payload or personal information.
-- SQLite shall use parameterised queries and write access shall be restricted to controlled seed/import operations.
-- The app shall not implement accounts, live scraping, or public submission workflows unless separately approved.
-- Configuration, schema migration, import, test, and Docker operations shall be documented in the repository.
+**Description:** The web interface shall support server-side pagination, filtering, sorting, record details, and shareable filter state.
 
-**Design stories:**
-- **R5-US1 Must:** As a keyboard user, I want to navigate filters and results without requiring pointer-only interaction.
-- **Acceptance:**
-  - Filter controls and pagination are reachable and operable by keyboard.
-  - Controls expose visible labels and status changes are available to assistive technology.
-- **R5-US2 Must:** As a maintainer, I want a reproducible import and test workflow.
-- **Acceptance:**
-  - Import, migration, and smoke-test commands are documented.
-  - Automated tests cover startup, a 2,000+ record seed, filtering, missing values, pagination, and the health endpoint.
-- **R5-US3 Should:** As a deployer, I want secure default runtime behaviour.
-- **Acceptance:**
-  - The app runs as a non-root container process.
-  - SQLite is opened in read-only mode after seed initialisation.
-  - No credentials or API tokens are required for normal operation.
+- **R2-US1 Must:** As a researcher, I want paginated UCS results so that large result sets remain usable.
+  - **Acceptance:** Results use server-side pagination and show page, page size, total, and filtered count.
+  - **Acceptance:** Changing a filter resets to the first page.
+- **R2-US2 Must:** As a researcher, I want sort and filter controls for the listed UCS fields.
+  - **Acceptance:** Filter and sort names correspond only to real UCS import columns.
+  - **Acceptance:** Invalid or unknown filter values are preserved visibly or produce a clear no-results state.
+- **R2-US3 Should:** As a researcher, I want to copy or revisit the current filter state.
+  - **Acceptance:** Supported filters are represented in the page URL or browser state without storing personal data.
+  - **Acceptance:** Reloading a valid filter link reconstructs the same result set.
+
+### R3 - Flask, SQLite, and Docker environment
+
+**Description:** The system shall run offline as a self-contained Dockerized Flask application backed by a local, read-only SQLite database.
+
+- **R3-US1 Must:** As a deployer, I want a single self-contained Dockerfile and simple build/run commands.
+  - **Acceptance:** The image builds with `docker build -t <name> .` and runs with `docker run -p 5000:5000 <name>`; the Flask application listens on port 5000.
+  - **Acceptance:** The application renders without internet access and makes zero runtime network/API calls.
+- **R3-US2 Must:** As a deployer, I want the static UCS dataset available in a read-only local database.
+  - **Acceptance:** The Dockerfile ingests the bundled static UCS dataset into SQLite at image build time, before Flask serves traffic.
+  - **Acceptance:** The running application opens the SQLite database read-only; it does not require a runtime import, network access, or database maintenance workflow.
+- **R3-US3 Should:** As a maintainer, I want startup and database-health checks.
+  - **Acceptance:** A health route returns HTTP 200 only when required tables, schema, and a minimum 2,000-record count are available.
+  - **Acceptance:** Missing database content or schema returns a clear unhealthy result.
+- **R3-US4 Should:** As a deployer, I want reproducible dependencies.
+  - **Acceptance:** The Docker image pins a Python base and dependencies with a lock or equivalent reproducible mechanism.
+  - **Acceptance:** Normal startup does not download packages or dataset updates.
+
+### R4 - Usability, multidimensional visualisation, and detail profiles
+
+**Description:** The interface shall present UCS metrics accessibly, make assumptions and missing data visible, and support interactive multidimensional analysis and entity-level detail.
+
+- **R4-US1 Must:** As a user, I want accessible filter and result controls.
+  - **Acceptance:** Controls use semantic HTML, visible labels, keyboard operation, and visible focus.
+  - **Acceptance:** Tables and charts expose text alternatives or tabular equivalents.
+- **R4-US2 Must:** As a market analyst, I want counts, shares, and concentration charts with coverage notes.
+  - **Acceptance:** Each chart states the active filters, known-value count, and unknown-value count.
+  - **Acceptance:** Percentages use only matching records with known values and are labelled by denominator.
+- **R4-US3 Must:** As a market-entry analyst, I want interactive multidimensional visualisations so that I can explore demand and concentration together.
+  - **Acceptance:** The application embeds interactive Plotly charts in Flask templates, including at least one multidimensional view combining mass range, orbit and/or purpose, commercial share, and launch-provider concentration.
+  - **Acceptance:** Charts respond to the active filters and expose their measures, denominators, unknown counts, and relevant assumptions; accessible text or tabular equivalents are available.
+- **R4-US4 Must:** As a researcher, I want dedicated entity profiles for launch vehicles and operators so that I can inspect their associated satellite records and market context.
+  - **Acceptance:** Launch-vehicle and operator profile/detail views show available UCS attributes, counts/shares, applicable concentration or regional context, associated records, and unknown values without inferring missing facts.
+- **R4-US5 Must:** As a user, I want source attribution and the UCS snapshot date.
+  - **Acceptance:** The interface identifies UCS and states “as of 1 May 2023”.
+  - **Acceptance:** The interface explains that direct launch cost is not included in UCS and recommendations are not financial forecasts.
+- **R4-US6 Must:** As a researcher, I want an individual satellite record detail view.
+  - **Acceptance:** The detail view shows all available listed UCS fields and source provenance.
+  - **Acceptance:** It does not infer missing purpose, orbit, user, operator, or launch-site values.
+
+### R5 - Validation and error handling
+
+**Description:** The system shall validate imports, filter values, calculations, and runtime data failures explicitly.
+
+- **R5-US1 Must:** As a maintainer, I want schema validation during import.
+  - **Acceptance:** Required UCS field mappings are checked before records are committed.
+  - **Acceptance:** Invalid rows are counted and reported by field and reason.
+- **R5-US2 Must:** As a user, I want clear no-result and unknown-value states.
+  - **Acceptance:** Zero matching records produce a no-results page, not fabricated summary metrics.
+  - **Acceptance:** Unknown launch mass, orbit, purpose, user, vehicle, site, owner, country, or launch date is not converted to zero.
+- **R5-US3 Must:** As a user, I want database and server failures to be explicit.
+  - **Acceptance:** Database read failure returns an error state or HTTP 5xx and is not represented as a valid empty dataset.
+  - **Acceptance:** Invalid routes and malformed filters return clear 404 or 400 responses without exposing stack traces.
+- **R5-US4 Must:** As a maintainer, I want automated validation.
+  - **Acceptance:** Tests cover 2,000+ seed records, import mapping, filtering, missing values, pagination, health, and Docker startup.
+  - **Acceptance:** Tests verify that no runtime HTTP call or live scraping dependency is made.

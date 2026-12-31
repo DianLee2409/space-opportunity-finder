@@ -4,87 +4,91 @@
 
 The findings below are grounded only in the three interview transcripts under `discovery/transcripts/`.
 
-- **Insufficient evidence in transcripts** for Guillermo Sohnlein / SBP101: the transcript contains only a launch countdown and a brief episode title, not an interview with actionable stakeholder evidence. No findings are attributed to Guillermo.
 - No claims are based on `discovery/manual_notes.md`, outside sources, or unstated assumptions.
+- Guillermo Söhnlein's transcript now contains the full interview and is used alongside Stanislas Maximin and Michael D'Angelo.
 
 ## 1. Top 3 recurring commercial pain points or underserved market gaps
 
-### 1. Launch access and predictable deployment timing are constrained
+### 1. Launch access, targeted orbit access, and predictable deployment timing are constrained
 
-**Finding:** The market has too few practical launch options for operators that need a dedicated, correctly targeted launch on a predictable cadence. This is a direct commercial constraint for small-satellite and constellation operators.
+**Finding:** Satellite operators face too few practical launch options that combine the required satellite fit, target orbit, and deployment timing. Rideshare can increase waiting, early-shipment, integration, wrong-orbit, and revenue-delay costs.
 
 - Stanislas Maximin: “launch is very much constrained” on small satellites. `01_stan_maximin_latitude.txt`, line 4.
 - Stanislas Maximin: “I can literally deploy your constellation in 10 weeks” is presented as an advantage, while rideshare and launch constraints increase waiting and delay constellation deployment. `01_stan_maximin_latitude.txt`, line 12.
-- Stanislas Maximin: A Planet Labs-style customer “buy[s] every launch vehicle possible” and wants a flight “as soon as possible”; for an unnamed 200 kg constellation customer, the right place per satellite matters and rideshare cannot efficiently support major plan changes. `01_stan_maximin_latitude.txt`, line 24.
-- Stanislas Maximin: Launch constraints caused earlier satellite generations to optimize for the limited orbit available rather than the desired coverage. `01_stan_maximin_latitude.txt`, line 22.
-
-**Interpretation:** There is a market gap for visible, dedicated launch availability that can match satellite mass, orbit, and deployment timing. This is an interpretation of the direct statements above, not a claim about a particular solution.
-
-### 2. Direct launch price does not capture the full cost of reaching the right orbit
-
-**Finding:** Potential customers need to account for waiting, integration, wrong-orbit performance loss, and lost revenue—not only the published vehicle price.
-
+- Stanislas Maximin: A Planet Labs-style customer “buy[s] every launch vehicle possible” and wants a flight “as soon as possible”; an unnamed 200 kg constellation customer also needs to reach a specific place for each satellite. `01_stan_maximin_latitude.txt`, line 24.
+- Stanislas Maximin: Launch constraints caused earlier satellites to optimize for the limited orbit available rather than the desired coverage. `01_stan_maximin_latitude.txt`, line 22.
 - Stanislas Maximin: “the total cost of orbit … is what matters” because a constellation is an asset that should begin generating revenue quickly. `01_stan_maximin_latitude.txt`, line 12.
-- Stanislas Maximin: Waiting for rideshare launches, shipping satellites early for integration, and getting into the wrong orbit can make rideshare “40% to two times more expensive” than dedicated flights overall. `01_stan_maximin_latitude.txt`, line 12.
-- Stanislas Maximin: Customers want a cheap-enough rocket and service, but also fast launches and frequent flights so they can deploy constellations. `01_stan_maximin_latitude.txt`, line 1.
-- Michael D'Angelo: Commercial space activities “run long” in both schedule and budget. `02_michael_dangelo_phantom_space.txt`, line 115.
 
-**Interpretation:** A comparison limited to a launch price can understate or obscure the commercial trade-off. This interpretation is supported only by the cost factors named above.
+**Interpretation:** There is a market gap for launch information and options that expose satellite fit, orbit, schedule, and total commercial impact rather than headline price alone.
 
-### 3. Commercialization support and credible investment evidence are missing or difficult to assemble
+### 2. Uncovered opportunities are difficult to discover and validate
 
-**Finding:** Startups face investor hesitation and repeated funding needs when market evidence, development uncertainty, and the path to revenue and profit are not clear.
+**Finding:** Venture studios and investors need a structured way to find gaps where no qualified team is addressing an opportunity, or where an existing approach is inadequate.
 
-- Michael D'Angelo: The Rocket Racing League lost committed investors after the accident and regulatory pause and eventually lacked enough capital to sustain operations. `02_michael_dangelo_phantom_space.txt`, line 97.
-- Michael D'Angelo: Entrepreneurs need “understanding the market” and “the true unmet market need”; those qualities make ventures easier to invest in. `02_michael_dangelo_phantom_space.txt`, line 151.
+- Guillermo Söhnlein: Humans to Venus is a “space focused Venture studio” with an investment thesis. `03_guillermo_sohnlein_sbp101.txt`, line 11.
+- Guillermo Söhnlein: The venture-studio search is to “look for opportunities that fit our investment thesis where there is a gap where we know there's nobody doing this or there's nobody doing it right or doesn't have the right team or doesn't have the right approach right technology.” `03_guillermo_sohnlein_sbp101.txt`, line 99.
+- Guillermo Söhnlein: “the commercial space sector is still so early on that there are just many instances where no team is covering a certain opportunity even if the opportunity is very big.” `03_guillermo_sohnlein_sbp101.txt`, line 102.
+- Michael D'Angelo: A credible investment requires understanding the market and “the true unmet market need,” a real market, low competition, and clear differentiation. `02_michael_dangelo_phantom_space.txt`, lines 151 and 181.
+- Guillermo Söhnlein: A venture fund has to wait for the right external idea, team, technology, timing, and investment size; by contrast, a venture studio can act when it identifies a gap. `03_guillermo_sohnlein_sbp101.txt`, lines 94-99.
+
+**Interpretation:** A decision-support tool must separate broad sector opportunity from the narrower question of whether a team, technology, approach, or active market participant is already addressing it.
+
+### 3. Long-term space visions lack accessible near-term commercial roadmaps
+
+**Finding:** Audacious space visions attract interest but remain difficult to fund or operate unless teams define a realistic technology roadmap and a near-term business model that can generate revenue.
+
+- Guillermo Söhnlein: Grand visions are credible “as long as they have a realistic a reasonable near-term business model and a reasonable path for how to get from today to that long-term Vision.” `03_guillermo_sohnlein_sbp101.txt`, line 42.
+- Guillermo Söhnlein: Entrepreneurs need to “create the technology roadmap that it takes to get from today to that end goal” and find something on that roadmap “that today can make money or be a viable business.” `03_guillermo_sohnlein_sbp101.txt`, line 54.
+- Guillermo Söhnlein: A one-company plan is difficult because “there are a lot of different issues different opportunities within the technology stack”; a series or portfolio of ventures may address them in parallel. `03_guillermo_sohnlein_sbp101.txt`, lines 91-94.
 - Michael D'Angelo: A credible “gap analysis” must characterize risks and the time and resources needed to reach a market-ready product and ultimately revenue and profit. `02_michael_dangelo_phantom_space.txt`, line 177.
-- Stanislas Maximin: Latitude initially received little belief and had to work from limited own funds and a small experience base before stakeholders took its new launch approach seriously. `01_stan_maximin_latitude.txt`, lines 7-8.
+- Guillermo Söhnlein: Experienced CEOs from other industries want to enter space but “space to them is like this … black box they don't understand.” `03_guillermo_sohnlein_sbp101.txt`, line 109.
 
-**Interpretation:** Evidence that customers, market timing, differentiation, schedule, and funding need are understood is a key unmet commercial-enablement gap, especially for aerospace ventures seeking investment.
+**Interpretation:** The stakeholder need is not only a vision or technology description; it is a vetted, staged path that identifies near-term customer value, required capabilities, risks, and an accountable team.
 
 ## 2. Target Software Design Persona
 
-### Persona: Constellation Program and Procurement Lead
+### Persona: Venture-Studio Opportunity Analyst
 
-- **Role:** Commercial or program lead responsible for selecting and scheduling launch capacity for a constellation. The transcript evidence names Earth-observation/remotesensing operators and Planet Labs-style constellation customers. `01_stan_maximin_latitude.txt`, lines 22-24.
-- **Background:** Works in a small-satellite or constellation program using satellites in the approximately 50-200 kg range and plans deployment across one or more orbital planes. `01_stan_maximin_latitude.txt`, lines 4, 20, and 24.
+- **Role:** A venture-studio or investment analyst evaluating commercial space opportunities and preparing a vetted gap for an experienced co-founder CEO. `03_guillermo_sohnlein_sbp101.txt`, lines 99-100 and 109.
+- **Background:** Works in a multidisciplinary team that performs customer discovery, market research, business planning, and financial analysis before launching a venture. `03_guillermo_sohnlein_sbp101.txt`, line 90.
 - **Goals:**
-  - Reach the required orbit and orbital plane as soon as possible. `01_stan_maximin_latitude.txt`, lines 4 and 24.
-  - Deploy satellites rapidly enough to generate revenue quickly. `01_stan_maximin_latitude.txt`, line 12.
-  - Obtain enough capacity and an appropriate fairing for the operator's satellites. `01_stan_maximin_latitude.txt`, line 10.
-  - Compare launch price with waiting, integration, wrong-orbit, and opportunity costs. `01_stan_maximin_latitude.txt`, line 12.
+  - Identify an opportunity that fits the investment thesis and has no suitable team or approach serving it. `03_guillermo_sohnlein_sbp101.txt`, lines 99-102.
+  - Translate a long-term technology or mission vision into a practical roadmap with revenue-generating steps. `03_guillermo_sohnlein_sbp101.txt`, lines 54 and 91-94.
+  - Compare market demand, operator concentration, orbit access, and regional gaps before recommending follow-up research.
+  - Present a concise, traceable evidence set to experienced CEOs and investors who may not already understand space. `03_guillermo_sohnlein_sbp101.txt`, line 109.
 - **Frustrations/Hassles:**
-  - Launch is constrained, and practical options are limited. `01_stan_maximin_latitude.txt`, lines 4 and 6.
-  - Rideshare can require long waits, early shipment, and acceptance of a less suitable orbit. `01_stan_maximin_latitude.txt`, line 12.
-  - Rocket and satellite performance matters; reliability and launch cadence are important, but availability has not proven dependable enough for rapid deployment. `01_stan_maximin_latitude.txt`, lines 11-12.
+  - The space sector is specialized and difficult for experienced CEOs from other industries to understand. `03_guillermo_sohnlein_sbp101.txt`, line 109.
+  - Venture opportunities can be missed while waiting for an external founder, team, technology, timing, or deal size to align. `03_guillermo_sohnlein_sbp101.txt`, lines 94-99.
+  - A grand vision can be difficult to manage as a day-to-day business unless it has a near-term business model and path to revenue. `03_guillermo_sohnlein_sbp101.txt`, lines 42 and 45.
+  - Launch access can constrain the deployment of small satellites and constellations. `01_stan_maximin_latitude.txt`, lines 4 and 24.
 
 ## 3. Key Software Design Scenarios
 
-### Scenario 1: Compare a constellation's launch options
+### Scenario 1: Discover and qualify an uncovered market gap
 
-- **Actor:** Constellation Program and Procurement Lead.
-- **Context:** The operator has 10-20 satellites of about 200 kg and needs deployment to specific orbital planes for Earth-observation or remote-sensing use. `01_stan_maximin_latitude.txt`, line 24.
-- **Trigger:** The launch deadline or desired orbital coverage cannot be met by the existing rideshare or launch schedule.
+- **Actor:** Venture-Studio Opportunity Analyst.
+- **Context:** The studio has an investment thesis and is comparing near-term commercial opportunities across launch and satellite markets. `03_guillermo_sohnlein_sbp101.txt`, lines 99-102.
+- **Trigger:** The analyst needs to determine whether a plausible opportunity is already covered by a suitable team or approach.
 - **Main Flow:**
-  1. The actor enters the satellite count, approximate satellite mass, required orbit or orbital-plane need, and desired deployment period.
-  2. The system shows options that match the 50-200 kg class and identifies whether the payload mass fits the stated vehicle capacity.
-  3. The actor compares dedicated versus rideshare options using direct price and the named schedule-related cost factors: waiting, early shipment, integration, and wrong-orbit impact.
-  4. The system presents the earliest feasible deployment information and the known vehicle qualification or launch status.
-- **Alternative Flow:** If no option meets the requested orbit or timing, the actor narrows the requirement to the closest available orbital plan or returns a no-match result with the unmet constraint identified.
-- **Outcome:** The actor selects or excludes an option based on vehicle fit, orbit, deployment timing, and total-cost factors rather than direct price alone.
+  1. The analyst enters or selects a market segment, orbit, purpose, region, operator concentration, and desired mass range.
+  2. The system shows existing satellite demand, operator concentration, launch-provider concentration, and regional patterns.
+  3. The analyst records whether the segment is commercial, government, or military, the current operators or providers, and known gaps.
+  4. The system marks missing or unknown evidence rather than converting it into a positive or negative finding.
+- **Alternative Flow:** If the evidence is incomplete, the analyst creates a follow-up research item and does not classify the segment as uncovered.
+- **Outcome:** The analyst has a traceable gap candidate that identifies the market thesis, coverage, concentration, and evidence limitations.
 
-### Scenario 2: Prepare evidence for an aerospace investment or market decision
+### Scenario 2: Build a staged near-term roadmap from a long-term vision
 
-- **Actor:** An aerospace startup commercial lead or venture due-diligence reviewer.
-- **Context:** A startup has moved beyond bench-top or research-only work and needs to explain the market, schedule, costs, risks, and path to revenue and profit. `02_michael_dangelo_phantom_space.txt`, lines 177-183.
-- **Trigger:** The team must decide whether to request additional investment or present a funding case.
+- **Actor:** Venture-Studio Opportunity Analyst and experienced co-founder CEO.
+- **Context:** The team is evaluating a long-term space vision and must identify a near-term business model that can make money or become viable. `03_guillermo_sohnlein_sbp101.txt`, lines 54 and 91-94.
+- **Trigger:** The team must decide whether to create or launch a venture along one stage of the technology roadmap.
 - **Main Flow:**
-  1. The startup records the addressed market, existing competitors, customer need, and market timing.
-  2. It records the remaining work needed to reach a market-ready product, including schedule and resource estimates.
-  3. It identifies key schedule and budget risks and states the expected route to revenue and profit.
-  4. The reviewer checks whether the market exists or is credibly likely to exist, whether a clear differentiation exists, and whether the risk analysis is complete enough to support a decision.
-- **Alternative Flow:** If customer evidence, competitor analysis, or resource estimates are incomplete, the system marks the relevant funding evidence as incomplete and identifies the missing decision input.
-- **Outcome:** The startup has a traceable market-and-readiness case; the reviewer can accept, reject, or request clarification based on explicit evidence instead of an unsupported forecast.
+  1. The team records the long-term goal and the high-level technology roadmap.
+  2. The analyst identifies a near-term customer need, capability, and proposed revenue-generating step.
+  3. The team records remaining work, risks, required resources, schedule, differentiation, and a path to revenue and profit.
+  4. The co-founder CEO or reviewer confirms whether the evidence supports proceeding, revising, or stopping.
+- **Alternative Flow:** If the near-term value proposition or resource evidence is missing, the system marks the stage as incomplete and identifies the missing decision input.
+- **Outcome:** The team has a staged, evidence-labelled roadmap instead of an unsupported audacious-vision narrative.
 
 ## 4. Agile User Stories and Acceptance Criteria
 
@@ -96,8 +100,8 @@ The findings below are grounded only in the three interview transcripts under `d
 
 **Acceptance Criteria:**
 - Given a satellite mass of 50-200 kg, when the payload requirements are saved, then the system accepts and records the mass, count, orbit or orbital-plane need, and deployment period.
-- Given a mass outside the supported 50-200 kg class, when the requirement is submitted, then the system labels the payload as outside the recorded market range and does not invent a vehicle match.
-- The saved requirement includes values or an explicit “not provided” state for all four fields.
+- Given a mass outside the 50-200 kg market range described in the interviews, when the requirement is submitted, then the system labels the payload outside that recorded range and does not invent a vehicle match.
+- The saved requirement includes values or an explicit “not provided” state for all fields.
 
 ### US-2: Compare launch options by fit and orbit
 
@@ -114,12 +118,12 @@ The findings below are grounded only in the three interview transcripts under `d
 
 **Priority:** Must
 
-**Story:** As a constellation program lead, I want to view direct launch price alongside waiting, shipment, integration, and wrong-orbit cost factors so that I can compare the total commercial cost of reaching orbit.
+**Story:** As a constellation program lead, I want to view direct launch price alongside waiting, shipment, integration, wrong-orbit, and revenue-delay factors so that I can compare the commercial cost of reaching orbit.
 
 **Acceptance Criteria:**
-- If a direct launch price is provided, it is displayed separately from each named cost factor.
-- The user can enter or leave blank each of waiting, shipment, integration, and wrong-orbit cost.
-- A total-cost view is shown only when at least one direct or additional cost value is present; missing values are identified rather than estimated.
+- If a direct launch price is provided, it is displayed separately from each named schedule or orbit-related factor.
+- The user can enter or leave blank waiting, shipment, integration, wrong-orbit, and revenue-delay values.
+- A total-cost view is shown only when supplied values exist; missing values are identified rather than estimated.
 
 ### US-4: Identify dedicated and rideshare deployment trade-offs
 
@@ -129,8 +133,8 @@ The findings below are grounded only in the three interview transcripts under `d
 
 **Acceptance Criteria:**
 - A launch option labeled as dedicated or rideshare shows the supplied launch type.
-- If rideshare information is provided, the system records availability for long waits, early shipment, integration timing, and major plan-change limitations as separate fields.
-- No assumption of dedicated or rideshare status is made where the source data is missing.
+- Rideshare information can record long waits, early shipment, integration timing, and limitations on major orbital-plan changes.
+- No dedicated or rideshare status is inferred where the source data is missing.
 
 ### US-5: Review current launch qualification status
 
@@ -139,39 +143,41 @@ The findings below are grounded only in the three interview transcripts under `d
 **Story:** As a prospective customer, I want to see a vehicle's public design, test, and launch status so that I can distinguish current capability from a planned first launch.
 
 **Acceptance Criteria:**
-- The vehicle record can show distinct states for design complete, component testing, stage testing, and first orbital launch target.
-- A planned launch date is displayed with a label indicating that it is planned and subject to test results.
+- The vehicle record can show distinct states for design, component testing, stage testing, and first orbital launch target.
+- A planned launch date is displayed as planned and subject to test results.
 - The system does not present a planned or test status as an achieved orbital launch.
 
-### US-6: Provide a vehicle-specification request record
-
-**Priority:** Should
-
-**Story:** As a prospective customer, I want to submit and track a request for the detailed vehicle specification so that I can review capacity and launch data before a procurement decision.
-
-**Acceptance Criteria:**
-- A request records the requested vehicle and the requester-provided contact or organization information.
-- The request status is one of: submitted, supplied, or declined.
-- The system stores but does not publish non-public specification data unless an authorization state is supplied.
-
-### US-7: Capture aerospace market and differentiation evidence
+### US-6: Search and qualify uncovered space-market gaps
 
 **Priority:** Must
 
-**Story:** As an aerospace startup commercial lead, I want to document the market need, existing competitors, market timing, and differentiation so that investors can assess whether the venture has a credible commercial case.
+**Story:** As a venture-studio opportunity analyst, I want to search a market segment and record existing teams or approaches so that I can determine whether the segment is uncovered or inadequately served.
 
 **Acceptance Criteria:**
-- The evidence record has fields for target market, market timing, competitor count or name, unmet need, and differentiation.
-- A record is incomplete until all five fields have a value or an explicit “unknown” value.
+- The search record includes market segment, investment-thesis fit, orbit or purpose, team coverage, approach coverage, and evidence status.
+- A segment is not marked “uncovered” unless the relevant team and approach fields have been reviewed.
+- If coverage evidence is missing or unknown, the system labels it “requires verification” rather than making an uncovered claim.
+
+### US-7: Capture aerospace market, differentiation, and investment evidence
+
+**Priority:** Must
+
+**Story:** As an aerospace startup commercial lead or investor, I want to document market need, competitors, market timing, differentiation, risks, and the path to revenue so that the venture can be assessed credibly.
+
+**Acceptance Criteria:**
+- The evidence record has fields for target market, market timing, competitor or team coverage, unmet need, differentiation, schedule, resources, risks, revenue, and profit.
+- A record is incomplete until each required field has a value or an explicit “unknown” state.
 - The system does not convert an unknown market fact into a positive or negative finding.
+- Michael D'Angelo's investor need for a credible gap analysis and existing or highly probable market is represented as a review criterion, not an invented threshold.
 
-### US-8: Produce a development-to-revenue readiness checklist
+### US-8: Produce a staged technology-to-revenue roadmap
 
 **Priority:** Must
 
-**Story:** As an aerospace startup commercial lead, I want to compare remaining research or development work with schedule, resource, risk, revenue, and profit evidence so that I can expose gaps before seeking investment.
+**Story:** As a venture-studio opportunity analyst, I want to break a long-term vision into technology, business, resource, schedule, and near-term revenue stages so that it can be tested for viability.
 
 **Acceptance Criteria:**
-- The checklist distinguishes research remaining, development remaining, market-ready work, schedule estimate, resource estimate, risk, revenue, and profit.
-- A readiness gap is displayed where a required field is missing or explicitly unknown.
-- The final readiness view includes only evidence entered by the user; it creates no invented market, schedule, or funding forecast.
+- The roadmap has a long-term goal, intermediate capability stages, near-term customer or commercial step, remaining work, resource estimate, risks, and revenue model.
+- A stage is incomplete when a required near-term business or resource field is missing or unknown.
+- The roadmap explicitly distinguishes a long-term vision from a near-term viable business step.
+- The system can mark an opportunity for review by an experienced co-founder CEO or investment reviewer.
