@@ -1,0 +1,193 @@
+Kia ora everyone, I'm Emeline Paat- Dahlstrom from SpaceBase, a social enterprise focused on catalyzing the space entrepreneurial ecosystem, starting in New Zealand to solve challenges on Earth and beyond. You're listening to the SpaceBase Podcast. Today I'm interviewing Michael D'Angelo, currently the Chief Business Officer and co-founder of Phantom Space, and co-founder and managing partner for Wolverine Capital, among many other roles.
+
+Mike is an innovator and entrepreneur with over 35 years of experience in space, aviation, biotech, and investment management. He has been a founder and executive team member of more than 10 companies. He has held leadership roles at MIT Lincoln Laboratory, Poet, Pratt & Whitney, and a multi-billion dollar family office as EVP of Direct Ventures.
+
+Earlier in his career, Mike was an executive at a venture-backed aerospace startup where he led the development, flight testing, and FAA certification of three-man rocket-powered aircraft. He holds multiple patents and degrees in Mechanical and Aeronautical and Astronautical Engineering from New Hampshire University and MIT, as well as an MBA from Cornell. He is an Edmund Hillary Fellow and a five-time recipient of the Jonas Weil Entrepreneurship Fellowship from Cornell University.
+
+Welcome, Mike.
+
+It's great to be here, Emeline. Thank you for having me.
+
+Yeah, thanks for the opportunity to interview you for this podcast. As I was saying earlier, it's kind of hard to know where to start because your background and experience is huge and diverse. But we will focus mainly on the space side of your experience.
+
+So I guess just to kick it off, you're an Edmund Hillary Fellow. Where are you from and how did you get connected to the fellowship in New Zealand?
+
+Good question. Originally from Massachusetts, I'm born in Concord, Mass raised on the North Shore of Massachusetts, it's just north of Boston, and expanding out into space and entrepreneurship together, eventually brought me out to NASA Ames in Mountain View, California where I met up with a group of people, attempting to open up a low-cost and regular mode of transportation, robotic transportation to and from the moon. In that venture, I had a senior executive running software activities who went on to launch a company of his own called Ceres Robotics.
+
+And within Ceres, there were three key people, myself, Udit Shah, and the company founder, Michael Sims, who had contact and established existing relationships with some folks in New Zealand, notably you, Emeline and Eric, for which we were eventually turned on to the Edmund Hillary Foundation. Its mission, its unique geographic location, it's a very unique set of entrepreneurs leveraged by a very unique supportive ecosystem down there. And one thing led to another.
+
+We dropped our applications in, got our ideas together for how we might have an impact in meeting the mission of Edmund Hillary Fellows. And here we are today.
+
+Yeah, that's great to know. So still along the lines of backgrounds, thinking about how you kind of like that started in the space industry, was it something that was of interest way back when you were a kid? Or was it a gradual process of really liking the industry and working there?
+
+You know, it really starts in the atmosphere with airplanes. And, you know, at a young age, I remember looking out the window and wondering how in the world a large commercial jet could not just get off the ground, but sustain itself at flight. And that actually eventually led to my first job at Pratt & Whitney Aircraft at the time designing jet engines.
+
+You know, my passion really became for things that fly fast through the atmosphere. And one of the fastest flyers we have, of course, through the atmosphere are rockets. And you can't fly a rocket without becoming, without ending up in space.
+
+I mean, suborbital rockets, you know, scrape the edge of space before they come home.
+
+But, you know, true launch vehicles and rocket systems tend to find their way to orbit and beyond. So that was really, you know, my transition to space was through the atmosphere.
+
+And then my second or third job at a place called MIT Lincoln Laboratory actually involved the creation and presentation of targets to ground air and space base assets for inspection, for optical and electromagnetic inspection. And then from there, you know, getting out of DOD, I started to explore the commercial side of space. And again, fast forward, here we are today.
+
+That's really fascinating. And I'm assuming that kind of love for aviation compelled you to do the aerospace and aeronautical kind of like engineering degrees that you went through at MIT as well. Absolutely.
+
+Yeah.
+
+Yep. Yeah, absolutely. You know, the degree is aeronautics and astronautics.
+
+So, you know, it's really coverage of not one or the other, but both and students can tailor their own curriculum in a way that meets their needs. So, I touched a little bit on, again, high-speed flight in the atmosphere and the activities outside the atmosphere in low Earth orbit.
+
+Yeah. And then also the fascinating thing was that you also... So, you did an MBA as well, which is really, at least in my view, the combination between engineering and doing either an MBA or a business management degree is a great combination for being an entrepreneur, which is sort of like where you gravitated to.
+
+You know, the question will always persist for me. Am I a great engineer? And is the love for engineering a prerequisite to becoming a great engineer?
+
+And what I started to realize was that I was interested in business. I was interested in the creation of something from nothing that had tangible value that could create commerce. And, you know, a fun story I'd like to tell the way I remember it is the motorized go-kart I built when I was 11 years old.
+
+At the time and given the age, it was a bit of a technological marvel. But it wasn't the go-kart itself that really raised my eyebrows, but really the bidding war that ensued among my neighbors, the neighborhood kids who wanted to take possession of it and were willing to pay more for the aggregate sum of the cost of the parts that went into it. Of course, back then, I didn't know enough to assign an hourly rate to my personal labor that was invested in it, but it was the creation of something from nothing that created this cycle of commerce.
+
+And really, that was quite fascinating to me, not from a sort of profiteering perspective, but just from the economic cycles that stem from the creation of something from nothing.
+
+So, you know, my quite eventual perpendicular transition from the title of science advisor to a venture capital associate occurred in the late 90s. And I jumped from a science advisor group in Washington, DC to a multi-billion dollar venture capital firm in Boston.
+
+And in that firm, I actually did the math. 98% of the partners held MBAs from one of a half a dozen schools. So at the time, thinking I wanted to stay inside of venture capital, I ejected out of the venture capital firm to get my MBA before I returned.
+
+But what I eventually learned was I was more happy on the sell side than the buy side. The sell side being the creation of something from nothing that I sell to others, as opposed to the acquisition of something that others created. And that's generally shaped my career since then.
+
+Wow. Yeah, that's really fascinating. And looking at the kind of what you've done, I guess, just like shortly after the late 90s.
+
+So it's fascinating to know that you were actually very much involved with the Rocket Racing League that happened in the beginning of around, I guess, 2006. So I was actually at the X-Price Cup Rocket Racing Inauguration in Las Cruces, back in New Mexico in 2006. And that was like...
+
+Yeah, I've gathered that, Emeline.
+
+That was really fascinating. Can you explain how you became the CTO and CEO of the whole endeavor? So it would be fascinating to understand like how it even came about, you know, the concept about the whole league.
+
+Yeah. You know, it was quite random. I was looking for something that would blend entrepreneurship in aerospace.
+
+And really, quite frankly, at the time, they did not go well together. Typically, it had cost a lot of money to put together in a private, entrepreneurial aerospace startup. So I was searching long and hard and came across a little blurb on Peter Diamandis.
+
+And his innovation at XPRIZE, in particular, the Ansari XPRIZE, which was won by Burt Rutan. And generally, it was a manned, rocket-powered vehicle that could fly to the edge of space and back and repeat the same scenario inside of a several-week period. And I flew down to Washington, DC to purposefully intersect Peter at a conference.
+
+And he and I got talking. And three or four months later, I incorporated something called Rocket Racing Incorporated as a Delaware C. And the idea was to leverage what Peter and the XPRIZE Foundation had observed during the Ansari XPRIZE, which was very specifically $5 billion in valued media impressions that stemmed from the general global interest in these two rocket flights inside of a two week period to the edge of space and back.
+
+So the idea was to see if we could build on that in the smartest, most applicable way possible. And the idea was to emulate the NASCAR model on the ground in the sky and create virtual racetracks inside of which manned rocket-powered aircraft would compete. You know, the more lofty objective was to make a lot of profit that we could then spin off into the development of other enabling space technologies to continue to stimulate commercial space.
+
+And it was really quite exciting. You know, we went through many iterations, many fundraising rounds, many cycles of technology development, all of which were quite spectacular for the time, and really quite remarkable successes to be handed an experimental flight certificate to take off and land as we wish with a prototype rocket- powered airplane from a commercial airport any time we wished. At one point, we were taking off from the commercial side of the Tulsa International Airport and in front of us was a Southwest Airlines Boeing 737 and behind us was the equivalent commercial liner.
+
+When we took off, the chatter on the radios from the pilots of the rest of the commercial fleet, holding short was thanks for the incredible show. It was really a lot of fun and I don't think we've seen the last of that concept of manned rocket powered aircraft competing low to the ground in a virtual racetrack that's projected on to the pilots' line of sight, as well as those of the spectators.
+
+Yeah. Looking back though, why do you think the actual racing didn't materialize? Was it just the wrong timing yet, the technology wasn't there or other factors?
+
+Yeah. There are a bucket of reasons. It didn't work.
+
+It depends on the day of the week, which of those reasons I pull from the bucket to piece together the final story that pushes the Rocket Racing League onto the back burner. But money is a driver. In this case, it's investment capital from those who share the same vision.
+
+And when money, when the capital raise became difficult, it was at a time where there was a major accident at something called the Reno Air Race, the Reno Air Races, hosted by the Reno Air Race Association in Reno, Nevada. And they race propeller-powered airplanes and very small light jets around a racetrack that's marked by pylons that are erected from the ground. And in one of the races, there was a P-51 that had transformed some modifications to give it the competitive edge on the racetrack.
+
+It was flown by a gentleman that was perfectly capable, but the cascading series of events that followed the failure of a trim tab put an excessive number of Gs through his body and rendered him unconscious. And the airplane then glided.
+
+Oh, I see.
+
+Yeah. It then glided at a very high speed into the spectator stance. And many people very, very tragically died.
+
+And many people tragically were very severely injured. So the NTSB and the FAA grounded all such activities in the United States and called for deep examination of what exactly it was that we were doing here.
+
+So our investors started to ask the question, well, if a propeller-powered airplane can have such a, can end with such tragedy, you know, where does this go for a less well-understood rocket-powered airplane?
+
+And so there was some pause and there was some hesitation. There was some withdrawal of investors who had committed support. And onward we go to a situation where eventually there is not enough capital to sustain operations.
+
+Eventually the FAA, you know, released their findings. They made some changes to the rule sets that govern the activity. And Reno Air Race Association is live and well today, conducting their annual races.
+
+And a mine colleague, Dezir Molnar, is about to launch a very unique kind of propeller-powered point-to-point airplane race league on the West Coast as well. So then I'll point back to my earlier comment that the final chapter for the Rocket Racing League has not been written. We have a very significant interest from some very notable figures within the aerospace industry that are eager to be a participant in its relaunch.
+
+So I do think it's going to see its day. And in some versions of the original vision is going to be ported to your mobile device for in participation, I'd say, within the next decade.
+
+Wow, sounds really fascinating. Yeah, it would be great to kind of like see, because I remember the vision of how those rocket racing would be conducted. And so, yeah, that would really be fascinating to see in the air.
+
+So moving forward to your other endeavors in the space industry. So you have at least been involved with about three companies that are focused, for example, on the cislunar economy that is going to come up hopefully shortly. And so I think one of them is Black River Space.
+
+You were also involved with Moon Express at some point before. And then also you mentioned earlier on that Ceres Robotics. So what is the promise of the cislunar economy right now?
+
+It makes you focus on this particular segment of the industry, which is not necessarily immediate but looks like there's a lot of promises.
+
+Yeah, to some degree, it's where I've ended up as opposed to maybe where I've deliberately chosen to be. Back to the XPRIZE Foundation, again, they hosted something called the Google Lunar XPRIZE. And from that competition, which was to land on the moon with a commercial spacecraft and conducting a certain series of operations, came a handful of companies that were very well funded and actually had a real chance at doing this and probably would have won the prize if things didn't kind of run long on the timeline, everything.
+
+All kinds of endeavors connected to commercial space have historically run long on the projected time it will take to accomplish it and, equally importantly, the budget as well. Have they been achievable?
+
+Yes.
+
+Just a little bit more time, a little bit more money was required. In any case, I aligned with one of those companies that was founded by a gentleman by the name of Bob Richards, who, along with Peter Diamandis, co-founded International Space University, for which I know you are to have active involvement. But the sole focus of this company that Bob Richards ran was to win the Google Lunar X-Prize.
+
+Its mission was robotic transportation to the moon and the execution of surface operations on the moon. So you get involved with something, you build some experience, you make some contacts, and you become entrenched in an ecosystem where other like-minded companies are being formed, are already operating, and it's hard to break out of. So, that's where I am, you know, if I could redial it all a little bit, and there was funding available for entrepreneurial activities that take us outside the arrangement of cislunar space, that would be my preference to move to the edges of our solar system, and really, even beyond.
+
+The most exciting entrepreneurial activity I've heard of yet is one that was slated to travel to Proxima Centauri. Take a pic, take a picture, and you know, let's, at a very sort of rudimentary level, let's see what's happening at our closest neighboring star. And you know, that's what really excites me.
+
+While I know the cislunar space in the moon and Mars are just critically important stepping stones for our reach into space, it still feels a little restricted in its reach to me. I want to go, I want to go further.
+
+Further. Interesting. So do you think that, for example, you know, space mining, asteroids, is that something that is also interesting to you?
+
+Yeah. Where do you think that's going? Because that's another trend right now.
+
+Where a bunch of startup companies are now beginning to actually focus and get birthed just specifically for extraterrestrial mining.
+
+Yeah. Now there's a commerce cycle for you. A multi-trillion-dollar asteroid.
+
+Yeah. Or an asteroid that in theory, if you attribute to it the value of its content, the value of what it is comprised of on Earth, if you attribute that per kilogram price to an entire asteroid, it becomes this multi-trillion-dollar object in space that, you know, one can understand the interest in recovery and harvest. But, you know, as you dig down into deeper layers, while terrestrial use of certain elements that make up these asteroids will be very useful, it's not likely to translate into the trillion dollars that people are forecasting because the market will be overwhelmed with this particular resource.
+
+So, will it be useful for a space environment that is very active with moon bases and Mars bases and in-space manufacturing that takes us to the outer edges of the solar system and beyond? Yes. It will become a very necessary component of our expansion in population into space.
+
+So, I'm an advocate for it. I think the harvesting of elements from asteroids will play a very important role in the future of humanity. Yeah.
+
+Yeah. That's great to hear. I'm an advocate as well.
+
+So, yeah, really interesting to see where that's going to head in the next 10, 20 years as we go further and have more as well with the technology that is being developed kind of like today. Going back to your side of the business side and also the investment side, which you are still definitely well involved with, for example, with Wolverine Capital.
+
+And just going back to the compelling interest in New Zealand and also a very small ecosystem that is always in need of funding right now, just trying to get your thoughts on where do you think investment is going right now, like globally, but then also trying to understand what you think could help as well in terms of the New Zealand landscape for trying to find funding and investment.
+
+Yeah, you know, it's always a tricky one. You know, in the US, we started an investment company called Wolverine Capital Partners. We place chunks of money in generally in deep tech, some of which is aerospace.
+
+When we place it within US aerospace companies, it's generally with proven entrepreneurs. It's generally with someone we know, someone who has taken a company through a successful exit. There hadn't been too much luck involved in the exit.
+
+It was more discipline, hard work, understanding the market, and responding to understand the market enough to understand what the true unmet market need is and responding to that. And these types of entrepreneurs are easy to invest in. The mantra of they've done it before, they're going to do it again has proven to be one that provides a respectable return on investment.
+
+That's in the US. In New Zealand, there are a couple of things that are interesting. It all begins with the people, really, and the tenacity of them, and the degree to which the ecosystem is supportive of them, whether it's providing manufacturing capability or contacts from one of the world's most successful entrepreneurs in the launch and now satellite business, and that's Peter Beck at Rocket Lab.
+
+It tends to have a cascading effect that builds momentum and makes it just a little bit easier for other aerospace entrepreneurs with a sound and credible business plan to make it. Small bits of momentum can aggregate into something larger that can again roll up into success. So we're starting to see more and more aerospace ventures launched in New Zealand.
+
+Some very interesting, from winged rockets that take off horizontally and are intended to drop off payloads in low-earth orbit to individual components that again support the ecosystem. I'm prepared to put some money into play in New Zealand. I already have indirectly through a venture fund.
+
+This is Quitnet Fund 1. I've made a capital commitment to Quitnet Fund 2. It's really deep tech, but Quitnet Fund 2 will very likely see some capital flow into aerospace companies.
+
+That's great to hear.
+
+And with that, I have signed on to Quitnet as a venture partner, which means I will be involved in the due diligence of these aerospace companies and the pitch to the Quitnet Investment Committee for which a decision on their part will be made to invest or not. So I'm really quite excited about it.
+
+The people of New Zealand have a certain resiliency that I believe is unique to Kiwis.
+
+And I'd put them up against five guys from Stanford any day.
+
+That's awesome to hear actually. So as we wind down the interview here, I always ask some recommendations, for example, of what you would recommend to space startups, especially because you are looking to invest. And you mentioned this a little bit already earlier.
+
+What are you looking for in terms of a venture that you think would be successful?
+
+And so this is just a recommendation for any of the space, potentially space entrepreneurs that want to create or start a startup in New Zealand.
+
+Yeah, if I look at where my personal money will go, it will be to companies that have emerged from R&D. I tend to shy away from companies that still have research and development left on the table. Some development is absolutely okay, but they really need to have gone beyond the research phase.
+
+And this just comes from history when I have supported companies that are still on the arrangement of bench top within the laboratory. The analysis, I call it a gap analysis that is necessary to predict the time and resources necessary to get from something that is not able to be accurate forecast to a market ready product has been so far off that it's led to failure. So I'll be looking for a very well defined gap analysis that shows with credibility and characterizes the risks and uncertainties in getting from today to revenue and profit because ultimately that's the holy grail.
+
+Otherwise, a company is just at the mercy of investors for an extended period of time and it's no fun for the entrepreneurs. It is soul crushing for the entrepreneurs to have to go back to investors and ask for more money. So I'll be looking for clarity and that informs a business model that resonates as credible.
+
+Based on a market that's either of a high probability to exist tomorrow, if it does not exist today, or better, the market already exists with a relatively low number of competitors, where the company I invest in has a clear path to differentiation. And my advice to entrepreneurs in this space is keep it real. Tell the story with authenticity and truth.
+
+Keep it from the heart. Get out from behind your desk and talk to people and try your story on many others before you hit me up. I'm happy to be a sounding board, but when you make that ask for capital, be a little bit more mature in the refinement of your business model and the technology plan to take you from today to profit and revenue.
+
+These are great insights. Awesome. Thank you so much, Mike, for all of these insights for the New Zealand community, especially for the budding space entrepreneurial ecosystem that we have.
+
+It's very small, but I think there's a lot of potential that's happening right now.
+
+I'm very excited about it, Emeline, and you're very welcome. I thank you too for hosting this podcast and the others because they can really move the needle for entrepreneurs hungry for ideas on how to proceed.
+
+Awesome. Thanks so much, Mike. Thank you everyone for listening.
+
+If you like SpaceBase's work and would like to support us, please check us out on spacebase.co. Thanks for listening and see you next time.
