@@ -74,3 +74,25 @@ During subsequent VS Code Markdown Preview verification, a second Mermaid defect
 2. Added an explicit Presentation-tier and cross-cutting constraint that Plotly JavaScript must be bundled/served locally with no external CDN, using `app/static/js/plotly.min.js` or `include_plotlyjs=True`.
 3. Added the matching zero-CDN/no-external-network acceptance criterion to Issue #7, consistent with Issue #6.
 4. **Rule for Future Phases:** Validate diagram DSL syntax by rendering before export, and explicitly trace every offline/network quality requirement to implementation acceptance criteria; do not assume that an adjacent constraint covers asset-loading dependencies.
+
+---
+
+## Incident #04 — Unit Tests Passed While Masking a >100% Commercial Coverage Calculation Bug in R1.5
+* **Date:** 1 January 2027
+* **SDLC Phase:** Phase 3 — Implementation / Logic Verification
+* **AI Tool / Mode:** GitHub Copilot (VS Code)
+* **Artefacts Affected:** `app/services.py`, `tests/test_data_and_logic.py`
+
+### What Went Wrong
+`coverage_proxy()` counted known operator countries and launch sites across **all** candidate records, but divided those counts by the commercial-only volume. Government and other non-commercial records could therefore push the calculated coverage above 100%, while also inflating `distinct_known` with values that do not describe commercial operators. The data dictionary defines this regional coverage proxy using commercial candidate records only.
+
+### How It Was Caught (Human Verification)
+Reviewing the R1.5 denominator against the implementation exposed the mismatch. The existing test fixtures used 100% commercial mock records, so all-user known counts happened to equal the commercial-only counts and the tests passed without exercising the failing mixed-population case.
+
+### Root Cause (Link to Course Theory)
+* **Lab 3 — “All tests pass ≠ valid business logic”:** Passing tests establish behavior only for their input cases. A suite made exclusively of 100% commercial fixtures could not reveal a denominator/numerator population mismatch hidden by non-commercial records in real candidate data.
+
+### Corrective Action & Lesson Learned
+1. Changed `coverage_proxy()` to filter commercial records before computing known-value summaries, ensuring coverage uses the commercial population consistently and excluding non-commercial countries/sites from `distinct_known`.
+2. Added a mixed Commercial + Government regression test (10 commercial and 30 government records) that checks coverage stays at or below 100% and only commercial countries/sites are counted.
+3. **Rule for Future Phases:** Construct test fixtures that challenge population and denominator boundaries, not only happy-path records; trace each reported metric's numerator and denominator to the data dictionary.
