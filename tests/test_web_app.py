@@ -1,0 +1,268 @@
+"""Presentation-tier acceptance tests (R2/R4/R5; DFD 4.0; UML UC1-UC4)."""
+
+import sqlite3
+from urllib.parse import quote
+
+import pytest
+
+import ingest
+from app import create_app
+from app.services import query_matching_records
+
+
+@pytest.fixture
+def client():
+    app = create_app({"TESTING": True})
+    return app.test_client()
+
+
+def test_dashboard_renders_recommendations_charts_and_offline_alternatives(client):
+    response = client.get("/")
+    html = response.get_data(as_text=True)
+
+    assert response.status_code == 200
+    assert "Ranked Market-Entry Recommendations" in html
+    assert "Multidimensional Opportunity Map" in html
+    assert "Commercial Launch Trend by Year" in html
+    assert "Opportunity map data table (accessible alternative)" in html
+    assert "Launch trend data table (accessible alternative)" in html
+    assert "known commercial launch-vehicle records" in html
+    assert '"range":[0,112]' in html
+    assert '"range":[-' in html
+    assert '"tickvals":[0,1,2]' in html
+    assert "2023 (to 1 May)" in html
+    assert "Top-2 provider share:" in html
+    assert " | HHI:" in html
+    assert " commercial records; " not in html
+    assert "UCS Satellite Database, static snapshot as of 1 May 2023" in html
+    assert "no direct launch cost" in html
+    assert "transparent proxies, not financial forecasts" in html
+    assert "/static/js/plotly.min.js" in html
+    assert not any(host in html.lower() for host in (
+        "cdn.plot.ly", "googleapis", "unpkg", "jsdelivr",
+    ))
+    assert client.get("/static/js/plotly.min.js").status_code == 200
+
+
+def test_satellite_browser_defaults_to_all_records_and_paginates(client):
+    response = client.get("/satellites")
+    html = response.get_data(as_text=True)
+
+    assert response.status_code == 200
+    assert "7,560" in html or "7560" in html
+    assert "Page 1 of" in html
+    assert "Next page" in html
+    assert "of 7560 total snapshot records" in html
+    assert "Satellite name (contains)" in html
+    assert "Source provenance (contains)" in html
+
+
+def test_satellite_table_links_operator_profiles(client):
+    records = query_matching_records(apply_default_mass=False)["rows"]
+    record = next(row for row in records if row["operator_owner"])
+    response = client.get("/satellites", query_string={
+        "operator_owner": record["operator_owner"],
+    })
+    html = response.get_data(as_text=True)
+    operator_url = "/profiles/operator/{}".format(
+        quote(record["operator_owner"], safe="")
+    )
+
+    assert response.status_code == 200
+    assert "<th scope=\"col\">Operator</th>" in html
+    assert 'href="{}"'.format(operator_url) in html
+    assert record["operator_owner"] in html
+    assert client.get(operator_url).status_code == 200
+
+
+def test_jump_to_page_preserves_active_filters_and_sort(client):
+    records = query_matching_records(apply_default_mass=False)["rows"]
+    record = next(
+        row for row in records
+        if row["operator_owner"] and row["satellite_name"] and row["launch_mass_kg"] is not None
+    )
+    response = client.get("/satellites", query_string={
+        "operator_owner": record["operator_owner"],
+        "satellite_name": record["satellite_name"],
+        "mass_min": "0",
+        "sort": "launch_date",
+        "sort_dir": "desc",
+        "per_page": "25",
+    })
+    html = response.get_data(as_text=True)
+
+    assert response.status_code == 200
+    assert '<label for="jump-page">Go to page</label>' in html
+    assert 'id="jump-page" name="page" type="number" min="1" max="' in html
+    assert 'type="hidden" name="operator_owner" value="{}"'.format(
+        record["operator_owner"]
+    ) in html
+    assert 'type="hidden" name="satellite_name" value="{}"'.format(
+        record["satellite_name"]
+    ) in html
+    assert 'type="hidden" name="mass_min" value="0.0"' in html
+    assert 'type="hidden" name="sort" value="launch_date"' in html
+    assert 'type="hidden" name="sort_dir" value="desc"' in html
+    assert 'type="hidden" name="per_page" value="25"' in html
+
+
+def test_out_of_range_satellite_page_shows_friendly_field_error(client):
+    response = client.get("/satellites?page=999")
+    html = response.get_data(as_text=True)
+
+    assert response.status_code == 400
+    assert "Enter a page from 1 to " in html
+    assert 'id="jump-page" name="page" type="number" min="1"' in html
+    assert 'value="999"' in html
+    assert "Traceback" not in html
+
+
+def test_audited_field_filters_combine_and_survive_shared_url(client):
+    records = query_matching_records(apply_default_mass=False)["rows"]
+    record = next(
+        row for row in records
+        if all(row[field] for field in (
+            "satellite_name", "norad_number", "launch_date", "source_provenance",
+            "class_of_orbit", "type_of_orbit", "users", "purpose", "launch_vehicle",
+            "launch_site", "operator_owner", "operator_country",
+        ))
+    )
+    query = {
+        "satellite_name": record["satellite_name"],
+        "norad_number": str(record["norad_number"]),
+        "launch_date": record["launch_date"],
+        "source_provenance": record["source_provenance"][:20],
+        "class_of_orbit": record["class_of_orbit"],
+        "type_of_orbit": record["type_of_orbit"],
+        "users": record["users"],
+        "purpose": record["purpose"],
+        "launch_vehicle": record["launch_vehicle"],
+        "launch_site": record["launch_site"],
+        "operator_owner": record["operator_owner"],
+        "operator_country": record["operator_country"],
+    }
+
+    response = client.get("/satellites", query_string=query)
+    assert response.status_code == 200
+    html = response.get_data(as_text=True)
+    assert "<strong>1</strong>" in html
+    assert "matching records of 7560 total snapshot records" in html
+    assert record["satellite_name"] in html
+
+
+def test_pagination_and_allowlisted_sort_controls_are_server_side(client):
+    response = client.get("/satellites?sort=launch_mass_kg&sort_dir=desc&per_page=25")
+    html = response.get_data(as_text=True)
+
+    assert response.status_code == 200
+    assert "Page 1 of" in html
+    assert "Next page" in html
+    assert 'value="25" selected' in html
+
+
+def test_malformed_mass_is_a_friendly_preserved_field_error(client):
+    response = client.get("/satellites?mass_min=abc")
+    html = response.get_data(as_text=True)
+
+    assert response.status_code == 400
+    assert 'value="abc"' in html
+    assert "Enter a non-negative number for mass min." in html
+    assert "Traceback" not in html
+    assert "sqlite3" not in html
+
+
+def test_zero_match_filter_has_clean_empty_state_without_summary_metrics(client):
+    response = client.get("/satellites?operator_country=No%20such%20country")
+    html = response.get_data(as_text=True)
+
+    assert response.status_code == 200
+    assert "No matching satellites" in html
+    assert "There are no records for these filters" in html
+    assert "Evidence at a glance" not in html
+    assert "Traceback" not in html
+
+
+def test_detail_vehicle_and_operator_profiles_render(client):
+    records = query_matching_records(apply_default_mass=False)["rows"]
+    record = next(
+        row for row in records if row["launch_vehicle"] and row["operator_owner"]
+    )
+
+    detail_response = client.get("/satellites/{}".format(record["satellite_id"]))
+    detail_html = detail_response.get_data(as_text=True)
+    assert detail_response.status_code == 200
+    assert "Audited UCS fields" in detail_html
+    assert "Source provenance" in detail_html
+
+    vehicle_url = "/profiles/vehicle/{}".format(quote(record["launch_vehicle"], safe=""))
+    vehicle_response = client.get(vehicle_url)
+    assert vehicle_response.status_code == 200
+    assert "Associated satellites" in vehicle_response.get_data(as_text=True)
+    assert "Commercial share" in vehicle_response.get_data(as_text=True)
+    assert "Operator country" in vehicle_response.get_data(as_text=True)
+
+    operator_url = "/profiles/operator/{}".format(quote(record["operator_owner"], safe=""))
+    operator_response = client.get(operator_url)
+    assert operator_response.status_code == 200
+    assert "Associated satellites" in operator_response.get_data(as_text=True)
+    assert "Launch site" in operator_response.get_data(as_text=True)
+    assert "unknown of" in operator_response.get_data(as_text=True)
+
+
+def test_health_uses_database_health_threshold(client, tmp_path):
+    healthy = client.get("/health")
+    assert healthy.status_code == 200
+    assert healthy.json["ok"] is True
+    assert healthy.json["row_count"] >= 2000
+
+    database_path = tmp_path / "small.db"
+    connection = sqlite3.connect(database_path)
+    try:
+        connection.executescript(ingest.SCHEMA_SQL)
+        connection.execute(
+            """
+            INSERT INTO dataset_meta (
+                dataset_id, source, as_of_date, licence, imported_row_count,
+                mapping_version, source_sha256
+            ) VALUES (1, 'test', '1 May 2023', 'test', 1, 'test', 'test')
+            """
+        )
+        connection.execute(
+            "INSERT INTO satellites (source_row, satellite_name) VALUES (2, 'Test Satellite')"
+        )
+        connection.commit()
+    finally:
+        connection.close()
+
+    unhealthy_client = create_app(
+        {"TESTING": True}, db_path=database_path
+    ).test_client()
+    unhealthy = unhealthy_client.get("/health")
+    assert unhealthy.status_code == 503
+    assert unhealthy.json["ok"] is False
+    assert unhealthy.json["row_count"] == 1
+
+
+def test_web_pages_do_not_reference_external_cdn_assets(client):
+    for path in ("/", "/satellites", "/satellites/1"):
+        html = client.get(path).get_data(as_text=True).lower()
+        assert not any(host in html for host in (
+            "cdn.plot.ly", "googleapis", "unpkg", "jsdelivr",
+        ))
+
+
+def test_custom_404_and_500_pages_do_not_expose_exceptions(tmp_path):
+    missing_database = tmp_path / "missing.db"
+    app = create_app({"TESTING": False}, db_path=missing_database)
+    client = app.test_client()
+
+    not_found = client.get("/not-a-route")
+    assert not_found.status_code == 404
+    assert "That page or record was not found." in not_found.get_data(as_text=True)
+    assert "Traceback" not in not_found.get_data(as_text=True)
+
+    failed_request = client.get("/satellites")
+    assert failed_request.status_code == 500
+    assert "The request could not be completed." in failed_request.get_data(as_text=True)
+    assert "Traceback" not in failed_request.get_data(as_text=True)
+    assert "missing.db" not in failed_request.get_data(as_text=True)

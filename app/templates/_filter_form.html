@@ -1,0 +1,36 @@
+<form class="filter-form" method="get" action="{{ url_for(form_endpoint) }}">
+  <fieldset>
+    <legend>Filter satellite records</legend>
+    <div class="filter-grid">
+      {% for field in ("mass_min", "mass_max", "norad_number", "satellite_name", "launch_date", "source_provenance") %}
+      <div class="form-field">
+        <label for="{{ field }}">{{ filter_labels[field] }}</label>
+        <input id="{{ field }}" name="{{ field }}" value="{{ values.get(field, '') if values.get(field) is not none else '' }}"
+          {% if field in ("mass_min", "mass_max") %}inputmode="decimal"{% elif field == "norad_number" %}inputmode="numeric"{% endif %}>
+        {% if errors.get(field) %}<p class="field-error" id="{{ field }}-error">{{ errors[field] }}</p>{% endif %}
+      </div>
+      {% endfor %}
+      {% for field in ("class_of_orbit", "type_of_orbit", "users", "purpose", "launch_vehicle", "launch_site", "operator_owner", "operator_country") %}
+      <div class="form-field">
+        <label for="{{ field }}">{{ filter_labels[field] }}</label>
+        <select id="{{ field }}" name="{{ field }}">
+          <option value="">Any</option>
+          {% set selected = values.get(field) %}
+          {% if selected and selected not in options.get(field, []) %}
+          <option value="{{ selected }}" selected>{{ selected }}</option>
+          {% endif %}
+          {% for option in options.get(field, []) %}
+          <option value="{{ option }}" {% if selected == option %}selected{% endif %}>{{ option }}</option>
+          {% endfor %}
+        </select>
+        {% if errors.get(field) %}<p class="field-error">{{ errors[field] }}</p>{% endif %}
+      </div>
+      {% endfor %}
+    </div>
+    {% if errors.get("mass_range") %}<p class="field-error">{{ errors["mass_range"] }}</p>{% endif %}
+    <div class="form-actions">
+      <button type="submit">Apply filters</button>
+      <a class="button-secondary" href="{{ url_for(form_endpoint) }}">Clear filters</a>
+    </div>
+  </fieldset>
+</form>

@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% block title %}Opportunity Dashboard · Space Opportunity Finder{% endblock %}
+{% block content %}
+<section class="page-intro">
+  <p class="eyebrow">Decision support · UCS snapshot</p>
+  <h1>Opportunity dashboard</h1>
+  <p>Explore observed satellite demand, launch-provider concentration, and transparent market-entry proxies. Results are descriptive evidence, not forecasts.</p>
+</section>
+{% set form_endpoint = "web.dashboard" %}
+{% include "_filter_form.html" %}
+
+{% if errors %}
+<div class="notice notice-error" role="alert">
+  <h2>Review the highlighted filters</h2>
+  <p>Invalid input was not included in the analysis. Your entries are preserved above.</p>
+</div>
+{% elif not has_records %}
+<section class="empty-state" aria-labelledby="empty-title">
+  <h2 id="empty-title">No matching satellite records</h2>
+  <p>Change or clear a filter to explore the dataset. No charts or summary metrics are calculated for an empty result.</p>
+</section>
+{% else %}
+<section aria-labelledby="summary-title">
+  <div class="section-heading">
+    <div><p class="eyebrow">Current filter population</p><h2 id="summary-title">Evidence at a glance</h2></div>
+    <p>{{ total_records }} matching records of {{ corpus_total }} named satellite records in the snapshot.</p>
+  </div>
+  <div class="kpi-grid">
+    <article class="kpi-card"><h3>Matching records</h3><p class="kpi-value">{{ total_records }}</p><p>of {{ corpus_total }} total snapshot records</p></article>
+    <article class="kpi-card"><h3>Commercial users</h3>
+      {% if commercial.known_users %}<p class="kpi-value">{{ "%.1f"|format(commercial.commercial_share) }}%</p><p>{{ commercial.commercial_volume }} of {{ commercial.known_users }} known Users records; {{ commercial.unknown_users }} unknown</p>
+      {% else %}<p class="kpi-value">Unknown</p><p>No known Users values; denominator 0 of {{ total_records }} records</p>{% endif %}
+    </article>
+    <article class="kpi-card"><h3>Known launch mass</h3><p class="kpi-value">{{ mass_summary.known }}</p><p>of {{ total_records }} records; {{ mass_summary.unknown }} unknown</p></article>
+    <article class="kpi-card"><h3>Valid launch dates</h3><p class="kpi-value">{{ known_date_count }}</p><p>through 1 May 2023; {{ unknown_date_count }} unknown or invalid of {{ total_records }}</p></article>
+  </div>
+</section>
+
+<section aria-labelledby="map-heading">
+  <div class="section-heading">
+    <div><p class="eyebrow">Candidate groups</p><h2 id="map-heading">Multidimensional Opportunity Map</h2></div>
+  </div>
+  <p class="coverage-note">Coverage: {{ map_candidates|length }} of {{ candidates|length }} qualified groups have known commercial launch-vehicle records for the plotted Top-2 share, derived from {{ total_records }} filtered records. Top-2 share and HHI use known commercial launch-vehicle records as their denominator; unknown vehicle counts are shown in the table. Bubble area represents candidate satellite count; colour represents priority score. Thresholds below are product assumptions.</p>
+  <div class="chart-frame" aria-label="Interactive opportunity scatter plot">{{ map_chart|safe }}</div>
+  <details class="data-alternative">
+    <summary>Opportunity map data table (accessible alternative)</summary>
+    <div class="table-wrap"><table>
+      <caption>Qualified candidate groups in the active filter population</caption>
+      <thead><tr><th scope="col">Candidate</th><th scope="col">Satellite records</th><th scope="col">Commercial demand</th><th scope="col">Commercial share / known Users</th><th scope="col">Top-2 share / known vehicles</th><th scope="col">Unknown vehicles</th><th scope="col">HHI</th><th scope="col">Priority score</th></tr></thead>
+      <tbody>{% for item in candidates %}<tr>
+        <th scope="row">{{ item.candidate_label }}</th><td>{{ item.candidate_records }}</td><td>{{ item.commercial_demand }}</td>
+        <td>{% if item.commercial_share is not none %}{{ "%.1f"|format(item.commercial_share) }}% / {{ item.known_users }}{% else %}Unknown / 0{% endif %}</td>
+        <td>{% if item.provider.top2_share is not none %}{{ "%.1f"|format(item.provider.top2_share) }}% / {{ item.provider.known_vehicle }}{% else %}Unknown / 0{% endif %}</td>
+        <td>{{ item.provider.unknown_vehicle }}</td><td>{% if item.provider.hhi is not none %}{{ "%.0f"|format(item.provider.hhi) }}{% else %}Unknown{% endif %}</td><td>{{ item.priority_score }}</td>
+      </tr>{% else %}<tr><td colspan="8">No qualified candidate groups in this filter population.</td></tr>{% endfor %}</tbody>
+    </table></div>
+  </details>
+</section>
+
+<section aria-labelledby="trend-heading">
+  <div class="section-heading"><div><p class="eyebrow">Observed history</p><h2 id="trend-heading">Commercial Launch Trend by Year</h2></div></div>
+  <p class="coverage-note">Coverage: {{ valid_dates }} commercial-user records with valid launch dates on or before 1 May 2023 are included; {{ unknown_dates }} of {{ commercial_trend_records }} commercial-user records have unknown or invalid dates. Dates after the cutoff are excluded. Counts are records, not inferred launch capacity.</p>
+  <div class="chart-frame" aria-label="Interactive yearly commercial launch trend">{{ trend_chart|safe }}</div>
+  <details class="data-alternative">
+    <summary>Launch trend data table (accessible alternative)</summary>
+    <div class="table-wrap"><table>
+      <caption>Commercial launch records by year through 1 May 2023</caption>
+      <thead><tr><th scope="col">Year</th><th scope="col">Commercial launch records</th></tr></thead>
+      <tbody>{% for year, count in trend_years.items() %}<tr><th scope="row">{% if year == "2023" %}2023 (to 1 May){% else %}{{ year }}{% endif %}</th><td>{{ count }}</td></tr>{% else %}<tr><td colspan="2">No valid launch dates in this filter population.</td></tr>{% endfor %}</tbody>
+    </table></div>
+  </details>
+</section>
+
+<section aria-labelledby="recommendation-title">
+  <div class="section-heading"><div><p class="eyebrow">Rule-based decision support</p><h2 id="recommendation-title">Ranked Market-Entry Recommendations</h2></div></div>
+  <p class="disclaimer">These are transparent proxies for further validation, not proof that a market is underserved. UCS has no direct launch-cost, customer-intent, current-capacity, team-coverage, revenue, profitability, or investment-return data. This is not a financial forecast.</p>
+  <details class="assumptions">
+    <summary>Configured thresholds — product assumptions, not observed facts</summary>
+    <ul>
+      <li>Mass range: {{ assumptions.mass_min }}–{{ assumptions.mass_max }} kg inclusive</li>
+      <li>Minimum commercial demand: {{ assumptions.minimum_commercial_demand }} records</li>
+      <li>Minimum commercial share: {{ assumptions.minimum_commercial_share }}%</li>
+      <li>Provider concentration: at least {{ assumptions.minimum_provider_records }} known vehicle records, with Top-2 share ≥ {{ assumptions.top2_share }}% or HHI ≥ {{ assumptions.hhi }}</li>
+      <li>Coverage proxy: at least {{ assumptions.minimum_coverage_records }} known values, ≥ {{ assumptions.minimum_known_coverage }}% known coverage, and no more than {{ assumptions.maximum_distinct_narrow_values }} distinct values</li>
+      <li>Ranking: priority score, commercial demand, then candidate label</li>
+    </ul>
+  </details>
+  {% if recommendations %}
+  <ol class="recommendation-list">
+    {% for item in recommendations %}
+    <li class="recommendation-card">
+      <div class="recommendation-heading"><h3>{{ loop.index }}. {{ item.candidate_label }}</h3><span class="score">Priority {{ item.priority_score }}</span></div>
+      <p>{{ item.rationale }}</p>
+      <p>Top-2 provider share: {% if item.provider.top2_share is not none %}{{ "%.1f"|format(item.provider.top2_share) }}% ({{ item.provider.known_vehicle }} known vehicle records){% else %}Unknown (0 known vehicle records){% endif %} | HHI: {% if item.provider.hhi is not none %}{{ "%.0f"|format(item.provider.hhi) }} ({{ item.provider.known_vehicle }} known vehicle records){% else %}Unknown{% endif %}</p>
+      <details><summary>Rules fired and evidence</summary>
+        <ul>{% for rule in item.fired_rules %}<li>{{ rule }}</li>{% endfor %}</ul>
+        <p>Top-2 share: {% if item.provider.top2_share is not none %}{{ "%.1f"|format(item.provider.top2_share) }}% of {{ item.provider.known_vehicle }} known commercial vehicle records{% else %}Unknown (0 known records){% endif %}; {{ item.provider.unknown_vehicle }} unknown vehicles. HHI: {% if item.provider.hhi is not none %}{{ "%.0f"|format(item.provider.hhi) }}{% else %}Unknown{% endif %}.</p>
+        <p>Operator-country coverage: {{ item.operator_country.known_values }} known, {{ item.operator_country.unknown_values }} unknown, {{ item.operator_country.distinct_known }} distinct. Launch-site coverage: {{ item.launch_site.known_values }} known, {{ item.launch_site.unknown_values }} unknown, {{ item.launch_site.distinct_known }} distinct.</p>
+      </details>
+      <a href="{{ url_for('web.satellites', mass_min=assumptions.mass_min, mass_max=assumptions.mass_max, class_of_orbit=item.class_of_orbit, type_of_orbit=item.type_of_orbit, purpose=item.purpose) }}">View underlying filtered satellite records</a>
+    </li>
+    {% endfor %}
+  </ol>
+  {% else %}
+  <p>No candidates met the configured product-assumption thresholds in this filter population.</p>
+  {% endif %}
+</section>
+{% endif %}
+{% endblock %}

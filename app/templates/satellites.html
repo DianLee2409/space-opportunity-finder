@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}Satellite Browser · Space Opportunity Finder{% endblock %}
+{% macro jump_page_form(query_args, page, total_pages, page_error=none) %}
+<form class="jump-page-form" method="get" action="{{ url_for('web.satellites') }}">
+  {% for field, value in query_args.items() %}<input type="hidden" name="{{ field }}" value="{{ value }}">{% endfor %}
+  <label for="jump-page">Go to page</label>
+  <input id="jump-page" name="page" type="number" min="1" max="{{ total_pages }}" value="{{ page }}"
+    {% if page_error %}aria-invalid="true" aria-describedby="jump-page-error"{% endif %}>
+  {% if page_error %}<p class="field-error" id="jump-page-error">{{ page_error }}</p>{% endif %}
+  <button type="submit">Go</button>
+</form>
+{% endmacro %}
+{% block content %}
+<section class="page-intro">
+  <p class="eyebrow">UC1 · Record-level source data</p>
+  <h1>Satellite browser</h1>
+  <p>Browse the full UCS snapshot by default. Filters combine with AND semantics and remain in the URL for sharing.</p>
+</section>
+{% set form_endpoint = "web.satellites" %}
+{% include "_filter_form.html" %}
+{% if errors %}
+<div class="notice notice-error" role="alert"><h2>Some filters need attention</h2><p>Correct the field-level errors above. Your input has been preserved; no query was run.</p></div>
+{% elif total == 0 %}
+<section class="empty-state" aria-labelledby="empty-title"><h2 id="empty-title">No matching satellites</h2><p>There are no records for these filters. Change a filter or clear the form to continue browsing. No metrics are shown for this empty population.</p></section>
+{% elif page_error %}
+<section aria-labelledby="page-error-heading">
+  <div class="section-heading"><div><p class="eyebrow">Paginated source records</p><h2 id="page-error-heading">Satellite records</h2></div>
+    <p><strong>{{ total }}</strong> matching records of {{ corpus_total }} total snapshot records</p>
+  </div>
+  <nav class="pagination" aria-label="Satellite result pages">
+    <span>Page {{ page }} of {{ total_pages }}</span>
+    {{ jump_page_form(query_args, page, total_pages, page_error) }}
+    <a href="{{ first_page_url }}">Go to first page</a>
+  </nav>
+</section>
+{% else %}
+<section aria-labelledby="results-heading">
+  <div class="section-heading"><div><p class="eyebrow">Paginated source records</p><h2 id="results-heading">Satellite records</h2></div>
+    <p><strong>{{ total }}</strong> matching records of {{ corpus_total }} total snapshot records · Page {{ page }} of {{ total_pages }}</p>
+  </div>
+  <form class="sort-form" method="get" action="{{ url_for('web.satellites') }}">
+    {% for field in ("mass_min", "mass_max", "norad_number", "satellite_name", "launch_date", "source_provenance", "class_of_orbit", "type_of_orbit", "users", "purpose", "launch_vehicle", "launch_site", "operator_owner", "operator_country") %}
+      {% if values.get(field) is not none and values.get(field) != "" %}<input type="hidden" name="{{ field }}" value="{{ values[field] }}">{% endif %}
+    {% endfor %}
+    <label for="sort">Sort by</label>
+    <select id="sort" name="sort">{% for field in sort_fields %}<option value="{{ field }}" {% if filters.sort == field %}selected{% endif %}>{{ sort_labels.get(field, field|replace("_", " ")|title) }}</option>{% endfor %}</select>
+    <label for="sort_dir">Direction</label>
+    <select id="sort_dir" name="sort_dir"><option value="asc" {% if filters.sort_dir == "asc" %}selected{% endif %}>Ascending</option><option value="desc" {% if filters.sort_dir == "desc" %}selected{% endif %}>Descending</option></select>
+    <label for="per_page">Rows per page</label>
+    <select id="per_page" name="per_page">{% for size in (25, 50, 100, 200) %}<option value="{{ size }}" {% if filters.per_page == size %}selected{% endif %}>{{ size }}</option>{% endfor %}</select>
+    <button type="submit">Update results</button>
+  </form>
+  <div class="table-wrap"><table class="satellite-results">
+    <caption>{{ total }} records match the active filters. Displaying {{ rows|length }} on this page.</caption>
+    <thead><tr><th scope="col">Satellite</th><th scope="col">NORAD</th><th scope="col">Mass (kg)</th><th scope="col">Orbit</th><th scope="col">Purpose</th><th scope="col">Users</th><th scope="col">Operator</th><th scope="col">Launch vehicle</th><th scope="col">Launch date</th></tr></thead>
+    <tbody>{% for row in rows %}<tr>
+      <th scope="row"><a href="{{ url_for('web.satellite_detail', satellite_id=row.satellite_id) }}">{{ row.satellite_name }}</a></th>
+      <td>{{ row.norad_number if row.norad_number is not none else "Unknown" }}</td>
+      <td>{{ row.launch_mass_kg if row.launch_mass_kg is not none else "Unknown" }}</td>
+      <td>{{ row.class_of_orbit or "Unknown" }}{% if row.type_of_orbit %} · {{ row.type_of_orbit }}{% endif %}</td>
+      <td>{{ row.purpose or "Unknown" }}</td><td>{{ row.users or "Unknown" }}</td>
+      <td>{% if row.operator_owner %}<a href="{{ url_for('web.operator_profile', operator_name=row.operator_owner) }}">{{ row.operator_owner }}</a>{% else %}Unknown{% endif %}</td>
+      <td>{% if row.launch_vehicle %}<a href="{{ url_for('web.vehicle_profile', vehicle_name=row.launch_vehicle) }}">{{ row.launch_vehicle }}</a>{% else %}Unknown{% endif %}</td>
+      <td>{{ row.launch_date or "Unknown" }}</td>
+    </tr>{% endfor %}</tbody>
+  </table></div>
+  <nav class="pagination" aria-label="Satellite result pages">
+    {% if previous_page_url %}<a rel="prev" href="{{ previous_page_url }}">Previous page</a>{% endif %}
+    <span>Page {{ page }} of {{ total_pages }}</span>
+    {% if next_page_url %}<a rel="next" href="{{ next_page_url }}">Next page</a>{% endif %}
+    {{ jump_page_form(query_args, page, total_pages) }}
+  </nav>
+</section>
+{% endif %}
+{% endblock %}

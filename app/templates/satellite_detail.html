@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}{{ record.satellite_name }} · Space Opportunity Finder{% endblock %}
+{% block content %}
+<section class="page-intro">
+  <p class="eyebrow">UCS source record · {{ record.satellite_id }}</p>
+  <h1>{{ record.satellite_name }}</h1>
+  <p><a href="{{ url_for('web.satellites') }}">Back to satellite browser</a></p>
+</section>
+<section class="detail-panel" aria-labelledby="record-fields">
+  <h2 id="record-fields">Audited UCS fields</h2>
+  <dl class="detail-list">
+    {% for field, label in detail_fields %}
+    <dt>{{ label }}</dt><dd>{{ record[field] if record[field] is not none and record[field] != "" else "Unknown" }}</dd>
+    {% endfor %}
+    <dt>Source row</dt><dd>{{ record.source_row if record.source_row is not none else "Unknown" }}</dd>
+  </dl>
+  {% if record.launch_vehicle %}<p><a href="{{ url_for('web.vehicle_profile', vehicle_name=record.launch_vehicle) }}">View launch-vehicle profile</a></p>{% endif %}
+  {% if record.operator_owner %}<p><a href="{{ url_for('web.operator_profile', operator_name=record.operator_owner) }}">View operator profile</a></p>{% endif %}
+</section>
+{% endblock %}

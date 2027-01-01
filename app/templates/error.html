@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}{{ code }} · Space Opportunity Finder{% endblock %}
+{% block content %}
+<section class="empty-state" role="status">
+  <p class="eyebrow">Request status {{ code }}</p>
+  <h1>{{ code }} — Request not completed</h1>
+  <p>{{ message }}</p>
+  <p><a href="{{ url_for('web.dashboard') }}">Return to the opportunity dashboard</a></p>
+</section>
+{% endblock %}

@@ -30,6 +30,10 @@ CATEGORICAL_FILTERS = (
     "class_of_orbit", "type_of_orbit", "users", "purpose",
     "launch_vehicle", "launch_site", "operator_owner", "operator_country",
 )
+TEXT_FILTERS = ("satellite_name", "launch_date", "source_provenance")
+FILTER_FIELDS = (
+    "mass_min", "mass_max", "norad_number", *TEXT_FILTERS, *CATEGORICAL_FILTERS,
+)
 
 AS_OF_DATE = "1 May 2023"
 DISCLAIMER = (
@@ -76,6 +80,8 @@ def validate_filters(
     }
     for field in CATEGORICAL_FILTERS:
         normalized[field] = clean_optional_text(source.get(field))
+    for field in TEXT_FILTERS:
+        normalized[field] = clean_optional_text(source.get(field))
     errors = {}
 
     for field in ("mass_min", "mass_max"):
@@ -89,6 +95,19 @@ def validate_filters(
                 errors[field] = "Enter a non-negative number for {}.".format(field.replace("_", " "))
             else:
                 normalized[field] = number
+
+    if "norad_number" in source and source.get("norad_number") not in (None, ""):
+        raw_norad = str(source.get("norad_number")).strip()
+        try:
+            norad_number = int(raw_norad)
+            if norad_number < 1 or str(norad_number) != raw_norad:
+                raise ValueError
+        except (TypeError, ValueError):
+            errors["norad_number"] = "Enter a positive whole NORAD number."
+        else:
+            normalized["norad_number"] = norad_number
+    else:
+        normalized["norad_number"] = None
 
     if (
         normalized["mass_min"] is not None
@@ -153,6 +172,33 @@ def _row_value(row, key):
     return getattr(row, key, None)
 
 
+def _where_clauses(filters: Mapping) -> tuple[str, list]:
+    """Build parameterized predicates for audited fields (R2-US1 / DFD 2.0)."""
+    clauses = []
+    params = []
+    if filters["mass_min"] is not None:
+        clauses.append("launch_mass_kg >= ?")
+        params.append(filters["mass_min"])
+    if filters["mass_max"] is not None:
+        clauses.append("launch_mass_kg <= ?")
+        params.append(filters["mass_max"])
+    if filters["norad_number"] is not None:
+        clauses.append("norad_number = ?")
+        params.append(filters["norad_number"])
+    for field in TEXT_FILTERS:
+        value = clean_optional_text(filters.get(field))
+        if value is not None:
+            escaped = value.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+            clauses.append("{} LIKE ? ESCAPE '\\'".format(field))
+            params.append("%{}%".format(escaped))
+    for field in CATEGORICAL_FILTERS:
+        value = clean_optional_text(filters.get(field))
+        if value is not None:
+            clauses.append("{} = ?".format(field))
+            params.append(value)
+    return (" AND ".join(clauses) if clauses else "1 = 1"), params
+
+
 def query_satellites(
     filters: Mapping | None = None,
     db_path: str | Path | None = None,
@@ -173,31 +219,7 @@ def query_satellites(
     if not validation["valid"]:
         return {"valid": False, "errors": validation["errors"], "rows": [], "total": 0}
     f = validation["normalized"]
-    clauses = []
-    query_params = []
-    if f["mass_min"] is not None:
-        clauses.append("launch_mass_kg >= ?")
-        query_params.append(f["mass_min"])
-    if f["mass_max"] is not None:
-        clauses.append("launch_mass_kg <= ?")
-        query_params.append(f["mass_max"])
-    column_filters = {
-        "class_of_orbit": "class_of_orbit",
-        "type_of_orbit": "type_of_orbit",
-        "users": "users",
-        "purpose": "purpose",
-        "launch_vehicle": "launch_vehicle",
-        "launch_site": "launch_site",
-        "operator_owner": "operator_owner",
-        "operator_country": "operator_country",
-    }
-    for filter_name, column in column_filters.items():
-        value = clean_optional_text(f.get(filter_name))
-        if value is not None:
-            clauses.append("{} = ?".format(column))
-            query_params.append(value)
-
-    where_sql = " AND ".join(clauses) if clauses else "1 = 1"
+    where_sql, query_params = _where_clauses(f)
     conn = open_db_readonly(db_path)
     try:
         total = conn.execute(
@@ -237,20 +259,7 @@ def query_matching_records(
     if not validation["valid"]:
         return {"valid": False, "errors": validation["errors"], "rows": [], "total": 0}
     f = validation["normalized"]
-    clauses = []
-    params = []
-    if f["mass_min"] is not None:
-        clauses.append("launch_mass_kg >= ?")
-        params.append(f["mass_min"])
-    if f["mass_max"] is not None:
-        clauses.append("launch_mass_kg <= ?")
-        params.append(f["mass_max"])
-    for field in CATEGORICAL_FILTERS:
-        value = clean_optional_text(f.get(field))
-        if value is not None:
-            clauses.append("{} = ?".format(field))
-            params.append(value)
-    where_sql = " AND ".join(clauses) if clauses else "1 = 1"
+    where_sql, params = _where_clauses(f)
 
     conn = open_db_readonly(db_path)
     try:
