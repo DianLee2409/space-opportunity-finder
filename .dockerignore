@@ -1,0 +1,10 @@
+.git
+__pycache__
+*.pyc
+.pytest_cache
+.venv
+venv
+data/space.db
+data/*.tmp
+discovery/
+docs/

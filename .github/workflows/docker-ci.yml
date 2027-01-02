@@ -1,0 +1,78 @@
+name: Docker CI
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  docker:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build Docker image
+        run: docker build -t space-opportunity-finder .
+
+      - name: Run tests inside the image
+        run: docker run --rm space-opportunity-finder python -m pytest -v
+
+      - name: Start app and verify HTTP routes
+        run: |
+          docker run -d --name app_test -p 5000:5000 space-opportunity-finder
+          for attempt in {1..30}; do
+            if python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/health', timeout=2).read()" >/dev/null 2>&1; then
+              break
+            fi
+            sleep 2
+          done
+
+          python - <<'PY'
+          import json
+          import urllib.request
+
+          for path in ("/", "/satellites", "/health"):
+              with urllib.request.urlopen("http://127.0.0.1:5000" + path, timeout=10) as response:
+                  assert response.status == 200, (path, response.status)
+
+          with urllib.request.urlopen("http://127.0.0.1:5000/health", timeout=10) as response:
+              health = json.loads(response.read().decode("utf-8"))
+
+          assert health["ok"] is True, health
+          assert health["row_count"] == 7560, health
+          print("Verified /, /satellites, and /health; row_count=7560")
+          PY
+
+      - name: Verify offline container operation
+        run: |
+          docker run -d --network none --name app_offline_test space-opportunity-finder
+          for attempt in {1..30}; do
+            if docker exec app_offline_test python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/health', timeout=2).read()" >/dev/null 2>&1; then
+              break
+            fi
+            sleep 2
+          done
+
+          docker exec -i app_offline_test python - <<'PY'
+          import json
+          import urllib.request
+
+          for path in ("/", "/health"):
+              with urllib.request.urlopen("http://127.0.0.1:5000" + path, timeout=10) as response:
+                  assert response.status == 200, (path, response.status)
+
+          with urllib.request.urlopen("http://127.0.0.1:5000/health", timeout=10) as response:
+              health = json.loads(response.read().decode("utf-8"))
+
+          assert health["ok"] is True, health
+          assert health["row_count"] == 7560, health
+          print("Offline verification passed")
+          PY
+
+      - name: Stop and remove test containers
+        if: always()
+        run: |
+          docker rm -f app_test app_offline_test 2>/dev/null || true
