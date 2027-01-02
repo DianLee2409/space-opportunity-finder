@@ -2,6 +2,10 @@
 
 from __future__ import annotations
 
+import json
+import re
+from collections import Counter, defaultdict
+
 import plotly.graph_objects as go
 from flask import Blueprint, Flask, abort, current_app, jsonify, render_template, request, url_for
 from plotly.offline import plot
@@ -87,98 +91,420 @@ def _filter_context(validation):
     }
 
 
-def _chart_div(figure):
-    return plot(
+def _chart_div(figure, click_customdata_index=None):
+    markup = plot(
         figure,
         output_type="div",
         include_plotlyjs=False,
-        config={"responsive": True, "displaylogo": False},
+        config={
+            "responsive": True,
+            "displaylogo": False,
+            "modeBarButtonsToRemove": ["select2d", "lasso2d"],
+        },
     )
+    if click_customdata_index is not None:
+        match = re.search(r'<div id="([^"]+)"', markup)
+        if match is None:
+            raise ValueError("Plotly chart output did not contain its graph element.")
+        graph_id = match.group(1)
+        markup += (
+            "<script>(function(){"
+            "var graph=document.getElementById("
+            + json.dumps(graph_id)
+            + ");"
+            "graph.on('plotly_click',function(event){"
+            "var point=event.points&&event.points[0];"
+            "var url=point&&point.customdata&&point.customdata["
+            + str(click_customdata_index)
+            + "];"
+            "if(url)window.location.href=url;"
+            "});"
+            "})();</script>"
+        )
+    return markup
 
 
-def _opportunity_map(candidates):
+def _opportunity_map(candidates, mass_min, mass_max):
     figure = go.Figure()
-    if candidates:
-        sizes = [max(item["candidate_records"], 1) for item in candidates]
-        figure.add_trace(go.Scatter(
-            x=[item["commercial_demand"] for item in candidates],
-            y=[item["provider"]["top2_share"] for item in candidates],
-            mode="markers",
-            text=[item["candidate_label"] for item in candidates],
-            customdata=[[
-                item["candidate_records"],
+    priority_labels = {
+        2: "Priority 2 (Strong Gap Signal)",
+        1: "Priority 1 (Moderate Gap Signal)",
+        0: "Priority 0 (Demand Evidence Only)",
+    }
+    priority_colors = {2: "#547a83", 1: "#8796a5", 0: "#b7b8ae"}
+    max_size = max((item["candidate_records"] for item in candidates), default=1)
+    for priority in (2, 1, 0):
+        grouped = [item for item in candidates if item["priority_score"] == priority]
+        customdata = []
+        for item in grouped:
+            customdata.append([
+                item["commercial_demand"],
                 item["commercial_share"],
                 item["known_users"],
-                item["provider"]["known_vehicle"],
-                item["provider"]["unknown_vehicle"],
+                item["provider"]["top2_share"],
                 item["provider"]["hhi"],
-                item["priority_score"],
-            ] for item in candidates],
+                item["operator_country"]["distinct_known"],
+                item["launch_site"]["distinct_known"],
+                url_for(
+                    "web.satellites",
+                    mass_min=mass_min,
+                    mass_max=mass_max,
+                    class_of_orbit=item["class_of_orbit"],
+                    type_of_orbit=item["type_of_orbit"],
+                    purpose=item["purpose"],
+                ),
+            ])
+        figure.add_trace(go.Scatter(
+            x=[item["commercial_demand"] for item in grouped],
+            y=[item["provider"]["top2_share"] for item in grouped],
+            mode="markers",
+            name=priority_labels[priority],
+            text=[item["candidate_label"] for item in grouped],
+            customdata=customdata,
             marker={
-                "size": sizes,
+                "size": [max(item["candidate_records"], 1) for item in grouped],
                 "sizemode": "area",
-                "sizeref": 2.0 * max(sizes) / (48.0 ** 2),
+                "sizeref": 2.0 * max_size / (48.0 ** 2),
                 "sizemin": 8,
-                "color": [item["priority_score"] for item in candidates],
-                "colorscale": "Viridis",
-                "showscale": True,
-                "colorbar": {
-                    "title": "Priority score",
-                    "tickmode": "array",
-                    "tickvals": [0, 1, 2],
-                },
+                "color": priority_colors[priority],
                 "line": {"width": 1, "color": "#ffffff"},
             },
             hovertemplate=(
-                "<b>%{text}</b><br>Commercial demand: %{x}<br>"
-                "Top-2 provider share: %{y:.1f}%<br>"
-                "Candidate satellites: %{customdata[0]}<br>"
+                "<b>%{text}</b><br>Commercial demand: %{customdata[0]} records<br>"
                 "Commercial share: %{customdata[1]:.1f}% of %{customdata[2]} known Users<br>"
-                "Known / unknown vehicle records: %{customdata[3]} / %{customdata[4]}<br>"
-                "Provider HHI: %{customdata[5]:.0f}<br>"
-                "Priority score: %{customdata[6]}<extra></extra>"
+                "Top-2 provider share: %{customdata[3]:.1f}%<br>"
+                "HHI Index: %{customdata[4]:.0f}<br>"
+                "Distinct countries: %{customdata[5]}<br>"
+                "Distinct sites: %{customdata[6]}<br>"
+                "Click bubble to inspect matching satellites<extra></extra>"
             ),
         ))
-    else:
+    max_demand = max((item["commercial_demand"] for item in candidates), default=1)
+    x_padding = max(1, max_demand * 0.08)
+    max_hhi = max((item["provider"]["hhi"] for item in candidates), default=0)
+    hhi_max = max(3000, max_hhi * 1.08)
+    figure.add_shape(
+        type="line",
+        xref="paper",
+        x0=0,
+        x1=1,
+        yref="y",
+        y0=60,
+        y1=60,
+        line={"color": "#839095", "width": 1, "dash": "dash"},
+    )
+    figure.add_annotation(
+        xref="paper",
+        x=1,
+        xanchor="right",
+        yref="y",
+        y=60,
+        text="High-concentration threshold: 60%",
+        showarrow=False,
+        yshift=8,
+        font={"color": "#647278", "size": 11},
+    )
+    if not candidates:
         figure.add_annotation(
             text="No qualified groups have known provider-concentration data for this population.",
             showarrow=False,
         )
     figure.update_layout(
-        title="Multidimensional Opportunity Map",
         xaxis_title="Commercial demand (records)",
         yaxis_title="Top-2 launch-provider share (%)",
         template="plotly_white",
-        margin={"l": 55, "r": 25, "t": 65, "b": 60},
-        showlegend=False,
+        height=460,
+        margin={"l": 60, "r": 25, "t": 115, "b": 85},
+        showlegend=True,
+        legend={"orientation": "h", "y": -0.22, "x": 0},
+        updatemenus=[
+            {
+                "type": "buttons",
+                "direction": "right",
+                "x": 0,
+                "y": 1.02,
+                "xanchor": "left",
+                "yanchor": "bottom",
+                "buttons": [
+                    {
+                        "label": "Linear X",
+                        "method": "relayout",
+                        "args": [{"xaxis.type": "linear", "xaxis.autorange": True}],
+                    },
+                    {
+                        "label": "Log X",
+                        "method": "relayout",
+                        "args": [{"xaxis.type": "log", "xaxis.autorange": True}],
+                    },
+                ],
+            },
+            {
+                "type": "buttons",
+                "direction": "right",
+                "x": 1,
+                "y": 1.02,
+                "xanchor": "right",
+                "yanchor": "bottom",
+                "buttons": [
+                    {
+                        "label": "Top-2 Provider Share (%)",
+                        "method": "update",
+                        "args": [
+                            {"y": [[item["provider"]["top2_share"] for item in candidates
+                                    if item["priority_score"] == priority]
+                                  for priority in (2, 1, 0)]},
+                            {
+                                "yaxis.title.text": "Top-2 provider share (%)",
+                                "yaxis.range": [0, 112],
+                                "shapes[0].y0": 60,
+                                "shapes[0].y1": 60,
+                                "annotations[0].y": 60,
+                                "annotations[0].text": "High-concentration threshold: 60%",
+                            },
+                        ],
+                    },
+                    {
+                        "label": "HHI Index",
+                        "method": "update",
+                        "args": [
+                            {"y": [[item["provider"]["hhi"] for item in candidates
+                                    if item["priority_score"] == priority]
+                                  for priority in (2, 1, 0)]},
+                            {
+                                "yaxis.title.text": "HHI Index",
+                                "yaxis.range": [0, hhi_max],
+                                "shapes[0].y0": 2500,
+                                "shapes[0].y1": 2500,
+                                "annotations[0].y": 2500,
+                                "annotations[0].text": "High-concentration threshold: 2,500",
+                            },
+                        ],
+                    },
+                ],
+            },
+        ],
     )
-    max_demand = max((item["commercial_demand"] for item in candidates), default=1)
-    x_padding = max(1, max_demand * 0.08)
     figure.update_xaxes(range=[-x_padding, max_demand + x_padding])
     figure.update_yaxes(range=[0, 112])
-    return _chart_div(figure)
+    return _chart_div(figure, click_customdata_index=7)
 
 
-def _trend_chart(trends):
+def _trend_chart(trends, purpose_series, year_urls):
     years = [
         "2023 (to 1 May)" if year == "2023" else year
         for year in trends["annual_counts"]
     ]
     counts = list(trends["annual_counts"].values())
-    figure = go.Figure(go.Bar(x=years, y=counts, marker_color="#2878a5"))
+    cumulative = []
+    running_total = 0
+    for count in counts:
+        running_total += count
+        cumulative.append(running_total)
+    annual_ymax = max(max(counts, default=0) * 1.18, 1)
+    cumulative_ymax = max(max(cumulative, default=0) * 1.18, 1)
+
+    figure = go.Figure()
+    figure.add_trace(go.Bar(
+        x=years,
+        y=counts,
+        name="Annual total",
+        customdata=[[year_urls[year]] for year in trends["annual_counts"]],
+        marker_color="#547a83",
+        hovertemplate="%{x}: %{y} commercial records<extra></extra>",
+    ))
+    purpose_colors = ["#547a83", "#8796a5", "#b7b8ae", "#d8dadd"]
+    for index, purpose in enumerate(purpose_series["purposes"]):
+        figure.add_trace(go.Bar(
+            x=years,
+            y=purpose_series["counts"][purpose],
+            name=purpose,
+            customdata=[[year_urls[year]] for year in trends["annual_counts"]],
+            marker_color=purpose_colors[index],
+            hovertemplate="%{x}<br>%{fullData.name}: %{y} records<extra></extra>",
+            visible=False,
+        ))
+    figure.add_trace(go.Scatter(
+        x=years,
+        y=cumulative,
+        name="Cumulative total",
+        mode="lines",
+        line={"color": "#547a83", "width": 2},
+        fill="tozeroy",
+        fillcolor="rgba(84,122,131,0.16)",
+        customdata=[[year_urls[year]] for year in trends["annual_counts"]],
+        hovertemplate="%{x}: %{y} cumulative commercial records<extra></extra>",
+        visible=False,
+    ))
     if not years:
         figure.add_annotation(
             text="No valid commercial launch dates through the snapshot cutoff.",
             showarrow=False,
         )
+    peak = max(trends["annual_counts"].items(), key=lambda item: item[1]) if years else None
+    annotations = []
+    if peak is not None:
+        peak_label = "2023 (to 1 May)" if peak[0] == "2023" else peak[0]
+        annotations.append({
+            "xref": "paper",
+            "x": 0.01,
+            "xanchor": "left",
+            "yref": "paper",
+            "y": 0.96,
+            "yanchor": "top",
+            "text": "Peak year: {} ({} records)".format(peak_label, peak[1]),
+            "showarrow": False,
+            "font": {"color": "#46565c", "size": 11},
+        })
+    annotations.append({
+        "xref": "paper",
+        "x": 1,
+        "xanchor": "right",
+        "yref": "paper",
+        "y": -0.24,
+        "text": "2023 (to 1 May): Partial year (snapshot cutoff)",
+        "showarrow": False,
+        "font": {"color": "#647278", "size": 11},
+    })
+    trace_count = len(purpose_series["purposes"]) + 2
+    annual_visible = [True] + [False] * (trace_count - 1)
+    purpose_visible = [False] + [True] * (trace_count - 2) + [False]
+    cumulative_visible = [False] * (trace_count - 1) + [True]
+    axis_years = list(trends["annual_counts"])
+
+    def timeframe_range(first_year):
+        indexes = [index for index, year in enumerate(axis_years) if year >= first_year]
+        if not indexes:
+            return {"xaxis.autorange": True}
+        return {
+            "xaxis.range": [indexes[0] - 0.5, len(axis_years) - 0.5],
+            "xaxis.autorange": False,
+        }
+
     figure.update_layout(
-        title="Commercial Launch Trend by Year",
         xaxis_title="Launch year (through 1 May 2023)",
         yaxis_title="Commercial launches (records)",
         template="plotly_white",
-        margin={"l": 55, "r": 25, "t": 65, "b": 60},
+        height=480,
+        margin={"l": 60, "r": 30, "t": 135, "b": 85},
+        barmode="group",
+        annotations=annotations,
+        updatemenus=[
+            {
+                "type": "buttons",
+                "direction": "right",
+                "x": 0,
+                "y": 1.10,
+                "xanchor": "left",
+                "yanchor": "bottom",
+                "buttons": [
+                    {
+                        "label": "Annual Total",
+                        "method": "update",
+                        "args": [
+                            {"visible": annual_visible},
+                            {
+                                "barmode": "group",
+                                "yaxis.title.text": "Commercial launches (records)",
+                                "yaxis.range": [0, annual_ymax],
+                                "yaxis.rangemode": "tozero",
+                            },
+                        ],
+                    },
+                    {
+                        "label": "By Purpose",
+                        "method": "update",
+                        "args": [
+                            {"visible": purpose_visible},
+                            {
+                                "barmode": "stack",
+                                "yaxis.title.text": "Commercial launches (records)",
+                                "yaxis.range": [0, annual_ymax],
+                                "yaxis.rangemode": "tozero",
+                            },
+                        ],
+                    },
+                    {
+                        "label": "Cumulative",
+                        "method": "update",
+                        "args": [
+                            {"visible": cumulative_visible},
+                            {
+                                "barmode": "group",
+                                "yaxis.title.text": "Cumulative commercial launches (records)",
+                                "yaxis.range": [0, cumulative_ymax],
+                                "yaxis.rangemode": "tozero",
+                            },
+                        ],
+                    },
+                ],
+            },
+            {
+                "type": "buttons",
+                "direction": "right",
+                "x": 1,
+                "y": 1.10,
+                "xanchor": "right",
+                "yanchor": "bottom",
+                "buttons": [
+                    {
+                        "label": "All years",
+                        "method": "relayout",
+                        "args": [{"xaxis.autorange": True}],
+                    },
+                    {
+                        "label": "2015–2023",
+                        "method": "relayout",
+                        "args": [timeframe_range("2015")],
+                    },
+                    {
+                        "label": "2019–2023",
+                        "method": "relayout",
+                        "args": [timeframe_range("2019")],
+                    },
+                ],
+            },
+        ],
     )
-    return _chart_div(figure)
+    figure.update_yaxes(range=[0, annual_ymax], rangemode="tozero")
+    return _chart_div(figure, click_customdata_index=0)
+
+
+def _purpose_trend_series(records, annual_counts):
+    dated = []
+    purpose_totals = Counter()
+    for row in records:
+        launch_date = row["launch_date"].strip() if row["launch_date"] else None
+        if launch_date is None:
+            continue
+        year = launch_date[:4]
+        try:
+            int(year)
+        except ValueError:
+            continue
+        if launch_date > "2023-05-01" or year not in annual_counts:
+            continue
+        purpose = (row["purpose"] or "").strip()
+        dated.append((year, purpose))
+        if purpose:
+            purpose_totals[purpose] += 1
+
+    top_purposes = [
+        purpose for purpose, _ in sorted(
+            purpose_totals.items(), key=lambda item: (-item[1], item[0].casefold())
+        )[:3]
+    ]
+    labels = top_purposes + ["Other"]
+    counts = {purpose: defaultdict(int) for purpose in labels}
+    for year, purpose in dated:
+        label = purpose if purpose in top_purposes else "Other"
+        counts[label][year] += 1
+    return {
+        "purposes": labels,
+        "counts": {
+            purpose: [counts[purpose][year] for year in annual_counts]
+            for purpose in labels
+        },
+    }
 
 
 @web.get("/")
@@ -218,13 +544,25 @@ def dashboard():
         map_candidates = [
             item for item in candidates if item["provider"]["top2_share"] is not None
         ]
+        mass_min = validation["normalized"]["mass_min"]
+        mass_max = validation["normalized"]["mass_max"]
+        year_urls = {
+            year: url_for(
+                "web.satellites",
+                mass_min=mass_min,
+                mass_max=mass_max,
+                launch_date=year,
+            )
+            for year in trends["annual_counts"]
+        }
+        purpose_series = _purpose_trend_series(commercial_rows, trends["annual_counts"])
         context.update({
             "recommendations": engine["recommendations"],
             "candidates": candidates,
             "assumptions": engine["assumptions"],
             "coverage_summary": engine["coverage_summary"],
-            "map_chart": _opportunity_map(map_candidates),
-            "trend_chart": _trend_chart(trends),
+            "map_chart": _opportunity_map(map_candidates, mass_min, mass_max),
+            "trend_chart": _trend_chart(trends, purpose_series, year_urls),
             "trend_years": trends["annual_counts"],
             "unknown_dates": trends["unknown_dates"],
             "valid_dates": sum(trends["annual_counts"].values()),

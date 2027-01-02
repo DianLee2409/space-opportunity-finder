@@ -24,12 +24,55 @@ def test_dashboard_renders_recommendations_charts_and_offline_alternatives(clien
     assert "Ranked Market-Entry Recommendations" in html
     assert "Multidimensional Opportunity Map" in html
     assert "Commercial Launch Trend by Year" in html
+    assert '"title":{"text":"Multidimensional Opportunity Map"' not in html
+    assert '"title":{"text":"Commercial Launch Trend by Year"' not in html
+    assert '"height":460' in html
+    assert '"height":480' in html
+    assert '"margin":{"b":85,"l":60,"r":25,"t":115}' in html
+    assert '"margin":{"b":85,"l":60,"r":30,"t":135}' in html
+    assert '"x":0,"xanchor":"left","y":1.02,"yanchor":"bottom"' in html
+    assert '"x":1,"xanchor":"right","y":1.02,"yanchor":"bottom"' in html
+    assert '"x":0,"xanchor":"left","y":1.1,"yanchor":"bottom"' in html
+    assert '"x":1,"xanchor":"right","y":1.1,"yanchor":"bottom"' in html
+    assert '"x":0.01,"xanchor":"left","xref":"paper","y":0.96,"yanchor":"top"' in html
+    assert '"rangemode":"tozero"' in html
+    assert '"y":-0.24' in html
+    assert '"modeBarButtonsToRemove": ["select2d", "lasso2d"]' in html
     assert "Opportunity map data table (accessible alternative)" in html
     assert "Launch trend data table (accessible alternative)" in html
     assert "known commercial launch-vehicle records" in html
     assert '"range":[0,112]' in html
     assert '"range":[-' in html
-    assert '"tickvals":[0,1,2]' in html
+    assert "Priority 2 (Strong Gap Signal)" in html
+    assert "Priority 1 (Moderate Gap Signal)" in html
+    assert "Priority 0 (Demand Evidence Only)" in html
+    assert "Linear X" in html
+    assert "Log X" in html
+    assert "Top-2 Provider Share (%)" in html
+    assert "HHI Index" in html
+    assert "High-concentration threshold: 2,500" in html
+    assert "Distinct countries" in html
+    assert "Distinct sites" in html
+    assert "Click bubble to inspect matching satellites" in html
+    assert "plotly_click" in html
+    assert "class_of_orbit=LEO" in html
+    assert "type_of_orbit=Polar" in html
+    assert "purpose=Communications" in html
+    assert "mass_min=50&amp;mass_max=200" in html
+    assert (
+        "mass_min=50&mass_max=200&class_of_orbit=LEO"
+        "&type_of_orbit=Polar&purpose=Communications"
+    ) in html
+    assert "mass_min=50&mass_max=200&launch_date=2021" in html
+    assert "launch_date=2021" in html
+    assert "Annual Total" in html
+    assert "By Purpose" in html
+    assert "Cumulative" in html
+    assert "2015\\u20132023" in html
+    assert "2019\\u20132023" in html
+    assert "All years" in html
+    assert "Peak year:" in html
+    assert "Partial year (snapshot cutoff)" in html
     assert "2023 (to 1 May)" in html
     assert "Top-2 provider share:" in html
     assert " | HHI:" in html
@@ -180,6 +223,16 @@ def test_zero_match_filter_has_clean_empty_state_without_summary_metrics(client)
     assert "There are no records for these filters" in html
     assert "Evidence at a glance" not in html
     assert "Traceback" not in html
+
+
+def test_dashboard_zero_result_does_not_render_empty_plotly_charts(client):
+    response = client.get("/?mass_min=99999&mass_max=99999")
+    html = response.get_data(as_text=True)
+
+    assert response.status_code == 200
+    assert "No matching satellite records" in html
+    assert "Plotly.newPlot" not in html
+    assert "plotly_click" not in html
 
 
 def test_detail_vehicle_and_operator_profiles_render(client):

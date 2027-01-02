@@ -40,7 +40,7 @@
   <div class="section-heading">
     <div><p class="eyebrow">Candidate groups</p><h2 id="map-heading">Multidimensional Opportunity Map</h2></div>
   </div>
-  <p class="coverage-note">Coverage: {{ map_candidates|length }} of {{ candidates|length }} qualified groups have known commercial launch-vehicle records for the plotted Top-2 share, derived from {{ total_records }} filtered records. Top-2 share and HHI use known commercial launch-vehicle records as their denominator; unknown vehicle counts are shown in the table. Bubble area represents candidate satellite count; colour represents priority score. Thresholds below are product assumptions.</p>
+  <p class="coverage-note">Coverage: {{ map_candidates|length }} of {{ candidates|length }} qualified groups have known commercial launch-vehicle records for the plotted Top-2 share, derived from {{ total_records }} filtered records. Top-2 share and HHI use known commercial launch-vehicle records as their denominator; unknown vehicle counts are shown in the table. Bubble area represents candidate satellite count; muted colour groups represent priority. The dashed line marks the high-concentration threshold (60% Top-2 share or 2,500 HHI). Click a bubble to inspect matching satellite records.</p>
   <div class="chart-frame" aria-label="Interactive opportunity scatter plot">{{ map_chart|safe }}</div>
   <details class="data-alternative">
     <summary>Opportunity map data table (accessible alternative)</summary>
