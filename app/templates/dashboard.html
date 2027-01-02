@@ -42,6 +42,7 @@
   </div>
   <p class="coverage-note">Coverage: {{ map_candidates|length }} of {{ candidates|length }} qualified groups have known commercial launch-vehicle records for the plotted Top-2 share, derived from {{ total_records }} filtered records. Top-2 share and HHI use known commercial launch-vehicle records as their denominator; unknown vehicle counts are shown in the table. Bubble area represents candidate satellite count; muted colour groups represent priority. The dashed line marks the high-concentration threshold (60% Top-2 share or 2,500 HHI). Click a bubble to inspect matching satellite records.</p>
   <div class="chart-frame" aria-label="Interactive opportunity scatter plot">{{ map_chart|safe }}</div>
+  <p class="chart-tip">Tip: Scroll to zoom, drag to pan or scale an axis, click a bubble to inspect satellites, use toolbar shapes to annotate, press Backspace to delete drawings, and double-click to reset.</p>
   <details class="data-alternative">
     <summary>Opportunity map data table (accessible alternative)</summary>
     <div class="table-wrap"><table>
@@ -61,6 +62,10 @@
   <div class="section-heading"><div><p class="eyebrow">Observed history</p><h2 id="trend-heading">Commercial Launch Trend by Year</h2></div></div>
   <p class="coverage-note">Coverage: {{ valid_dates }} commercial-user records with valid launch dates on or before 1 May 2023 are included; {{ unknown_dates }} of {{ commercial_trend_records }} commercial-user records have unknown or invalid dates. Dates after the cutoff are excluded. Counts are records, not inferred launch capacity.</p>
   <div class="chart-frame" aria-label="Interactive yearly commercial launch trend">{{ trend_chart|safe }}</div>
+  {% if "2023" in trend_years %}
+  <p class="chart-footnote">*2023: Partial year — snapshot cutoff on 1 May 2023.</p>
+  {% endif %}
+  <p class="chart-tip">Tip: Scroll to zoom, drag to pan or scale an axis, click a bar to inspect satellites, use toolbar shapes to annotate, press Backspace to delete drawings, and double-click to reset.</p>
   <details class="data-alternative">
     <summary>Launch trend data table (accessible alternative)</summary>
     <div class="table-wrap"><table>

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import math
 import re
 from collections import Counter, defaultdict
 
@@ -91,7 +92,8 @@ def _filter_context(validation):
     }
 
 
-def _chart_div(figure, click_customdata_index=None):
+def _chart_div(figure, click_customdata_index=None, interaction_options=None):
+    figure.update_layout(newshape={"line": {"color": "#0f766e", "width": 2}})
     markup = plot(
         figure,
         output_type="div",
@@ -99,19 +101,26 @@ def _chart_div(figure, click_customdata_index=None):
         config={
             "responsive": True,
             "displaylogo": False,
+            "scrollZoom": True,
+            "doubleClick": "reset",
             "modeBarButtonsToRemove": ["select2d", "lasso2d"],
+            "modeBarButtonsToAdd": ["drawline", "drawrect", "drawopenpath", "eraseshape"],
+            "edits": {"shapePosition": True},
         },
     )
-    if click_customdata_index is not None:
-        match = re.search(r'<div id="([^"]+)"', markup)
-        if match is None:
-            raise ValueError("Plotly chart output did not contain its graph element.")
-        graph_id = match.group(1)
-        markup += (
-            "<script>(function(){"
-            "var graph=document.getElementById("
-            + json.dumps(graph_id)
-            + ");"
+    match = re.search(r'<div id="([^"]+)"', markup)
+    if match is None:
+        raise ValueError("Plotly chart output did not contain its graph element.")
+    graph_id = match.group(1)
+    markup += (
+        "<script>(function(){"
+        "var graph=document.getElementById("
+        + json.dumps(graph_id)
+        + ");"
+        "var options="
+        + json.dumps(interaction_options or {})
+        + ";"
+        + (
             "graph.on('plotly_click',function(event){"
             "var point=event.points&&event.points[0];"
             "var url=point&&point.customdata&&point.customdata["
@@ -119,8 +128,134 @@ def _chart_div(figure, click_customdata_index=None):
             + "];"
             "if(url)window.location.href=url;"
             "});"
-            "})();</script>"
+            if click_customdata_index is not None
+            else ""
         )
+        + """
+        var charts=window.__spaceOpportunityCharts||(window.__spaceOpportunityCharts={});
+        charts["""
+        + json.dumps(graph_id)
+        + """]=graph;
+        function activate(){window.__spaceOpportunityActiveChart=graph;}
+        graph.addEventListener("pointerdown",activate);
+        graph.addEventListener("focusin",activate);
+        graph.addEventListener("mouseenter",activate);
+
+        function axisLayout(axis){
+          return graph.layout&&graph.layout[axis]||graph._fullLayout&&graph._fullLayout[axis]||{};
+        }
+        function currentRange(axis){
+          var value=axisLayout(axis).range;
+          return value&&value.length===2?value.slice():null;
+        }
+        function clampRange(range,low,high){
+          var span=range[1]-range[0];
+          if(!isFinite(span)||span<=0)return null;
+          if(span>=high-low)return [low,high];
+          if(range[0]<low)return [low,low+span];
+          if(range[1]>high)return [high-span,high];
+          return range;
+        }
+        var currentMode=options.initialMode;
+        var currentTimeframe=options.initialTimeframe;
+        var menuChanging=false;
+        function applyTrendWindow(){
+          var timeframe=options.timeframes&&options.timeframes[currentTimeframe];
+          if(!timeframe)return;
+          var ceiling=Number(timeframe.yCeilings&&timeframe.yCeilings[currentMode]);
+          if(!isFinite(ceiling)||ceiling<=0)ceiling=1;
+          Plotly.relayout(graph,{
+            "xaxis.range":timeframe.xRange,
+            "xaxis.autorange":false,
+            "yaxis.range":[0,ceiling],
+            "yaxis.autorange":false,
+            "yaxis.minallowed":0,
+            "yaxis.maxallowed":ceiling
+          });
+        }
+        function clampAxes(){
+          var updates={};
+          var y=axisLayout("yaxis");
+          var yCeiling=Number(y.maxallowed);
+          if(!isFinite(yCeiling)||yCeiling<=0){
+            yCeiling=Number(options.yCeilings&&options.yCeilings[currentMode]);
+          }
+          var yrange=currentRange("yaxis");
+          if(yrange&&isFinite(yCeiling)){
+            var fixedY=clampRange(yrange,0,yCeiling);
+            if(fixedY&&(fixedY[0]!==yrange[0]||fixedY[1]!==yrange[1])){
+              updates["yaxis.range"]=fixedY;
+              updates["yaxis.autorange"]=false;
+            }
+          }
+          if(options.xBounds){
+            var x=axisLayout("xaxis");
+            var xrange=currentRange("xaxis");
+            var log=x.type==="log";
+            var xlow=log?options.xBounds.logMin:options.xBounds.min;
+            var xhigh=log?options.xBounds.logMax:options.xBounds.max;
+            if(xrange){
+              var fixedX=clampRange(xrange,xlow,xhigh);
+              if(fixedX&&(fixedX[0]!==xrange[0]||fixedX[1]!==xrange[1])){
+                updates["xaxis.range"]=fixedX;
+                updates["xaxis.autorange"]=false;
+              }
+            }
+          }
+          if(Object.keys(updates).length)Plotly.relayout(graph,updates);
+        }
+        graph.on("plotly_relayout",function(event){
+          if(menuChanging)return;
+          if(event["yaxis.autorange"]===true||event["xaxis.autorange"]===true)return;
+          setTimeout(clampAxes,0);
+        });
+        graph.on("plotly_buttonclicked",function(event){
+          var label=event&&event.button&&event.button.label;
+          if(options.timeframes&&Object.prototype.hasOwnProperty.call(options.timeframes,label)){
+            currentTimeframe=label;
+            menuChanging=true;
+            setTimeout(function(){menuChanging=false;applyTrendWindow();},0);
+            return;
+          }
+          if(options.yCeilings&&Object.prototype.hasOwnProperty.call(options.yCeilings,label)){
+            currentMode=label;
+            menuChanging=true;
+            setTimeout(function(){
+              menuChanging=false;
+              if(options.timeframes)applyTrendWindow();
+              else clampAxes();
+            },0);
+          }
+        });
+
+        if(!window.__spaceOpportunityShapeKeyHandler){
+          window.__spaceOpportunityShapeKeyHandler=true;
+          document.addEventListener("keydown",function(event){
+            if(event.key!=="Backspace"&&event.key!=="Delete")return;
+            var active=document.activeElement;
+            if(active&&(active.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(active.tagName)))return;
+            var activeChart=window.__spaceOpportunityActiveChart;
+            if(!activeChart)return;
+            event.preventDefault();
+            var shapes=(activeChart.layout&&activeChart.layout.shapes||[]);
+            var indexes=[];
+            shapes.forEach(function(shape,index){
+              if(shape.name!=="threshold_ref")indexes.push(index);
+            });
+            if(!indexes.length)return;
+            var selected=activeChart._fullLayout&&activeChart._fullLayout._activeShapeIndex;
+            if(selected===undefined&&activeChart._fullLayout&&activeChart._fullLayout._activeShape){
+              selected=activeChart._fullLayout._activeShape.index;
+            }
+            var index=indexes.indexOf(Number(selected))>=0?Number(selected):indexes[indexes.length-1];
+            var updated=shapes.slice();
+            updated.splice(index,1);
+            Plotly.relayout(activeChart,{shapes:updated});
+          });
+        }
+        })();</script>
+        """
+    )
     return markup
 
 
@@ -182,9 +317,11 @@ def _opportunity_map(candidates, mass_min, mass_max):
     max_demand = max((item["commercial_demand"] for item in candidates), default=1)
     x_padding = max(1, max_demand * 0.08)
     max_hhi = max((item["provider"]["hhi"] for item in candidates), default=0)
-    hhi_max = max(3000, max_hhi * 1.08)
+    hhi_max = min(10500, max(3000, max_hhi * 1.08))
     figure.add_shape(
         type="line",
+        name="threshold_ref",
+        editable=False,
         xref="paper",
         x0=0,
         x1=1,
@@ -229,12 +366,25 @@ def _opportunity_map(candidates, mass_min, mass_max):
                     {
                         "label": "Linear X",
                         "method": "relayout",
-                        "args": [{"xaxis.type": "linear", "xaxis.autorange": True}],
+                        "args": [{
+                            "xaxis.type": "linear",
+                            "xaxis.autorange": True,
+                            "xaxis.minallowed": -x_padding,
+                            "xaxis.maxallowed": max_demand + x_padding,
+                        }],
                     },
                     {
                         "label": "Log X",
                         "method": "relayout",
-                        "args": [{"xaxis.type": "log", "xaxis.autorange": True}],
+                        "args": [{
+                            "xaxis.type": "log",
+                            "xaxis.autorange": True,
+                            "xaxis.minallowed": math.log10(
+                                max(min((item["commercial_demand"] for item in candidates
+                                         if item["commercial_demand"] > 0), default=1) * 0.5, 0.1)
+                            ),
+                            "xaxis.maxallowed": math.log10(max_demand + x_padding),
+                        }],
                     },
                 ],
             },
@@ -256,6 +406,8 @@ def _opportunity_map(candidates, mass_min, mass_max):
                             {
                                 "yaxis.title.text": "Top-2 provider share (%)",
                                 "yaxis.range": [0, 112],
+                                "yaxis.minallowed": 0,
+                                "yaxis.maxallowed": 112,
                                 "shapes[0].y0": 60,
                                 "shapes[0].y1": 60,
                                 "annotations[0].y": 60,
@@ -273,6 +425,8 @@ def _opportunity_map(candidates, mass_min, mass_max):
                             {
                                 "yaxis.title.text": "HHI Index",
                                 "yaxis.range": [0, hhi_max],
+                                "yaxis.minallowed": 0,
+                                "yaxis.maxallowed": 10500,
                                 "shapes[0].y0": 2500,
                                 "shapes[0].y1": 2500,
                                 "annotations[0].y": 2500,
@@ -283,17 +437,56 @@ def _opportunity_map(candidates, mass_min, mass_max):
                 ],
             },
         ],
+        dragmode="pan",
     )
-    figure.update_xaxes(range=[-x_padding, max_demand + x_padding])
-    figure.update_yaxes(range=[0, 112])
-    return _chart_div(figure, click_customdata_index=7)
+    figure.update_xaxes(
+        range=[-x_padding, max_demand + x_padding],
+        minallowed=-x_padding,
+        maxallowed=max_demand + x_padding,
+        showspikes=True,
+        spikemode="across",
+        spikesnap="cursor",
+        spikedash="dot",
+        spikethickness=1,
+        spikecolor="#64748b",
+    )
+    figure.update_yaxes(
+        range=[0, 112],
+        minallowed=0,
+        maxallowed=112,
+        showspikes=True,
+        spikemode="across",
+        spikesnap="cursor",
+        spikedash="dot",
+        spikethickness=1,
+        spikecolor="#64748b",
+    )
+    minimum_positive_demand = min(
+        (item["commercial_demand"] for item in candidates if item["commercial_demand"] > 0),
+        default=1,
+    )
+    return _chart_div(
+        figure,
+        click_customdata_index=7,
+        interaction_options={
+            "initialMode": "Top-2 Provider Share (%)",
+            "yCeilings": {
+                "Top-2 Provider Share (%)": 112,
+                "HHI Index": 10500,
+            },
+            "xBounds": {
+                "min": -x_padding,
+                "max": max_demand + x_padding,
+                "logMin": math.log10(max(minimum_positive_demand * 0.5, 0.1)),
+                "logMax": math.log10(max_demand + x_padding),
+            },
+        },
+    )
 
 
 def _trend_chart(trends, purpose_series, year_urls):
-    years = [
-        "2023 (to 1 May)" if year == "2023" else year
-        for year in trends["annual_counts"]
-    ]
+    years = list(trends["annual_counts"])
+    display_years = ["2023*" if year == "2023" else year for year in years]
     counts = list(trends["annual_counts"].values())
     cumulative = []
     running_total = 0
@@ -302,6 +495,12 @@ def _trend_chart(trends, purpose_series, year_urls):
         cumulative.append(running_total)
     annual_ymax = max(max(counts, default=0) * 1.18, 1)
     cumulative_ymax = max(max(cumulative, default=0) * 1.18, 1)
+    stacked_totals = [
+        sum(purpose_series["counts"][purpose][index]
+            for purpose in purpose_series["purposes"])
+        for index in range(len(years))
+    ]
+    purpose_ymax = max(max(stacked_totals, default=0) * 1.18, 1)
 
     figure = go.Figure()
     figure.add_trace(go.Bar(
@@ -310,6 +509,9 @@ def _trend_chart(trends, purpose_series, year_urls):
         name="Annual total",
         customdata=[[year_urls[year]] for year in trends["annual_counts"]],
         marker_color="#547a83",
+        texttemplate="%{y}",
+        textposition="outside",
+        cliponaxis=False,
         hovertemplate="%{x}: %{y} commercial records<extra></extra>",
     ))
     purpose_colors = ["#547a83", "#8796a5", "#b7b8ae", "#d8dadd"]
@@ -323,6 +525,19 @@ def _trend_chart(trends, purpose_series, year_urls):
             hovertemplate="%{x}<br>%{fullData.name}: %{y} records<extra></extra>",
             visible=False,
         ))
+    figure.add_trace(go.Scatter(
+        x=years,
+        y=stacked_totals,
+        name="Purpose total",
+        mode="text",
+        text=[str(total) for total in stacked_totals],
+        textposition="top center",
+        textfont={"color": "#263b43", "size": 11},
+        cliponaxis=False,
+        hoverinfo="skip",
+        showlegend=False,
+        visible=False,
+    ))
     figure.add_trace(go.Scatter(
         x=years,
         y=cumulative,
@@ -355,34 +570,69 @@ def _trend_chart(trends, purpose_series, year_urls):
             "showarrow": False,
             "font": {"color": "#46565c", "size": 11},
         })
-    annotations.append({
-        "xref": "paper",
-        "x": 1,
-        "xanchor": "right",
-        "yref": "paper",
-        "y": -0.24,
-        "text": "2023 (to 1 May): Partial year (snapshot cutoff)",
-        "showarrow": False,
-        "font": {"color": "#647278", "size": 11},
-    })
-    trace_count = len(purpose_series["purposes"]) + 2
-    annual_visible = [True] + [False] * (trace_count - 1)
-    purpose_visible = [False] + [True] * (trace_count - 2) + [False]
-    cumulative_visible = [False] * (trace_count - 1) + [True]
-    axis_years = list(trends["annual_counts"])
+    purpose_trace_index = len(purpose_series["purposes"]) + 1
+    cumulative_trace_index = purpose_trace_index + 1
+    annual_visible = [True] + [False] * (cumulative_trace_index)
+    purpose_visible = (
+        [False] + [True] * len(purpose_series["purposes"]) + [True, False]
+    )
+    cumulative_visible = [False] * cumulative_trace_index + [True]
 
-    def timeframe_range(first_year):
-        indexes = [index for index, year in enumerate(axis_years) if year >= first_year]
-        if not indexes:
-            return {"xaxis.autorange": True}
+    def y_ceilings(indexes):
+        annual_max = max((counts[index] for index in indexes), default=0)
+        purpose_max = max((stacked_totals[index] for index in indexes), default=0)
+        cumulative_max = max((cumulative[index] for index in indexes), default=0)
         return {
-            "xaxis.range": [indexes[0] - 0.5, len(axis_years) - 0.5],
-            "xaxis.autorange": False,
+            "Annual Total": max(annual_max * 1.18, 1),
+            "By Purpose": max(purpose_max * 1.18, 1),
+            "Cumulative": max(cumulative_max * 1.18, 1),
         }
+
+    def timeframe_range(indexes):
+        if not indexes:
+            return [-0.5, 0.5]
+        return [indexes[0] - 0.5, indexes[-1] + 0.5]
+
+    timeframe_buttons = []
+    timeframe_options = {}
+    all_indexes = list(range(len(years)))
+    all_years_label = "All years"
+    timeframe_options[all_years_label] = {
+        "xRange": timeframe_range(all_indexes),
+        "yCeilings": y_ceilings(all_indexes),
+    }
+    timeframe_buttons.append({
+        "label": all_years_label,
+        "method": "skip",
+    })
+    if years:
+        numeric_years = [int(year) for year in years]
+        min_year, max_year = min(numeric_years), max(numeric_years)
+        if min_year <= 2019:
+            label = "{}–2019".format(min_year)
+            indexes = [
+                index for index, year in enumerate(numeric_years) if year <= 2019
+            ]
+            timeframe_options[label] = {
+                "xRange": timeframe_range(indexes),
+                "yCeilings": y_ceilings(indexes),
+            }
+            timeframe_buttons.append({"label": label, "method": "skip"})
+        if max_year >= 2020:
+            label = "2020–{}".format(max_year)
+            indexes = [
+                index for index, year in enumerate(numeric_years) if year >= 2020
+            ]
+            timeframe_options[label] = {
+                "xRange": timeframe_range(indexes),
+                "yCeilings": y_ceilings(indexes),
+            }
+            timeframe_buttons.append({"label": label, "method": "skip"})
 
     figure.update_layout(
         xaxis_title="Launch year (through 1 May 2023)",
         yaxis_title="Commercial launches (records)",
+        hovermode="x unified",
         template="plotly_white",
         height=480,
         margin={"l": 60, "r": 30, "t": 135, "b": 85},
@@ -407,6 +657,8 @@ def _trend_chart(trends, purpose_series, year_urls):
                                 "yaxis.title.text": "Commercial launches (records)",
                                 "yaxis.range": [0, annual_ymax],
                                 "yaxis.rangemode": "tozero",
+                                "yaxis.minallowed": 0,
+                                "yaxis.maxallowed": annual_ymax,
                             },
                         ],
                     },
@@ -418,8 +670,10 @@ def _trend_chart(trends, purpose_series, year_urls):
                             {
                                 "barmode": "stack",
                                 "yaxis.title.text": "Commercial launches (records)",
-                                "yaxis.range": [0, annual_ymax],
+                                "yaxis.range": [0, purpose_ymax],
                                 "yaxis.rangemode": "tozero",
+                                "yaxis.minallowed": 0,
+                                "yaxis.maxallowed": purpose_ymax,
                             },
                         ],
                     },
@@ -433,6 +687,8 @@ def _trend_chart(trends, purpose_series, year_urls):
                                 "yaxis.title.text": "Cumulative commercial launches (records)",
                                 "yaxis.range": [0, cumulative_ymax],
                                 "yaxis.rangemode": "tozero",
+                                "yaxis.minallowed": 0,
+                                "yaxis.maxallowed": cumulative_ymax,
                             },
                         ],
                     },
@@ -445,28 +701,50 @@ def _trend_chart(trends, purpose_series, year_urls):
                 "y": 1.10,
                 "xanchor": "right",
                 "yanchor": "bottom",
-                "buttons": [
-                    {
-                        "label": "All years",
-                        "method": "relayout",
-                        "args": [{"xaxis.autorange": True}],
-                    },
-                    {
-                        "label": "2015–2023",
-                        "method": "relayout",
-                        "args": [timeframe_range("2015")],
-                    },
-                    {
-                        "label": "2019–2023",
-                        "method": "relayout",
-                        "args": [timeframe_range("2019")],
-                    },
-                ],
+                "buttons": timeframe_buttons,
             },
         ],
+        dragmode="pan",
     )
-    figure.update_yaxes(range=[0, annual_ymax], rangemode="tozero")
-    return _chart_div(figure, click_customdata_index=0)
+    figure.update_xaxes(
+        range=timeframe_options[all_years_label]["xRange"],
+        tickmode="array",
+        tickvals=years,
+        ticktext=display_years,
+        tickangle=0 if len(years) <= 14 else -45,
+        showspikes=True,
+        spikemode="across",
+        spikesnap="cursor",
+        spikedash="dot",
+        spikethickness=1,
+        spikecolor="#64748b",
+    )
+    figure.update_yaxes(
+        range=[0, annual_ymax],
+        rangemode="tozero",
+        minallowed=0,
+        maxallowed=annual_ymax,
+        showspikes=True,
+        spikemode="across",
+        spikesnap="cursor",
+        spikedash="dot",
+        spikethickness=1,
+        spikecolor="#64748b",
+    )
+    return _chart_div(
+        figure,
+        click_customdata_index=0,
+        interaction_options={
+            "initialMode": "Annual Total",
+            "initialTimeframe": all_years_label,
+            "yCeilings": {
+                "Annual Total": annual_ymax,
+                "By Purpose": purpose_ymax,
+                "Cumulative": cumulative_ymax,
+            },
+            "timeframes": timeframe_options,
+        },
+    )
 
 
 def _purpose_trend_series(records, annual_counts):

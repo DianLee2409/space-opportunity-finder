@@ -79,6 +79,8 @@ button:hover { background: var(--blue-dark); }
 .kpi-card .kpi-value { margin: .2rem 0; font-size: 1.8rem; font-weight: 700; color: var(--ink); }
 .coverage-note, .disclaimer { color: #334c59; background: #edf3f5; padding: .85rem 1rem; border-left: 3px solid var(--blue); }
 .chart-frame { background: white; border: 1px solid var(--line); border-radius: .45rem; padding: .5rem; overflow: hidden; }
+.chart-footnote { margin: .3rem .2rem 0; color: var(--muted); font-size: .78rem; }
+.chart-tip { margin: .45rem .2rem 0; color: var(--muted); font-size: .82rem; }
 .data-alternative, .assumptions, .recommendation-card details { background: white; border: 1px solid var(--line); border-radius: .35rem; padding: .8rem 1rem; margin-top: .8rem; }
 summary { cursor: pointer; font-weight: 650; }
 .table-wrap { width: 100%; overflow-x: auto; margin: .8rem 0; background: white; }

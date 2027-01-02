@@ -36,8 +36,26 @@ def test_dashboard_renders_recommendations_charts_and_offline_alternatives(clien
     assert '"x":1,"xanchor":"right","y":1.1,"yanchor":"bottom"' in html
     assert '"x":0.01,"xanchor":"left","xref":"paper","y":0.96,"yanchor":"top"' in html
     assert '"rangemode":"tozero"' in html
-    assert '"y":-0.24' in html
+    assert '"y":-0.24' not in html
     assert '"modeBarButtonsToRemove": ["select2d", "lasso2d"]' in html
+    assert '"scrollZoom": true' in html
+    assert '"doubleClick": "reset"' in html
+    assert '"modeBarButtonsToAdd": ["drawline", "drawrect", "drawopenpath", "eraseshape"]' in html
+    assert '"shapePosition": true' in html
+    assert '"newshape":{"line":{"color":"#0f766e","width":2}}' in html
+    assert '"dragmode":"pan"' in html
+    assert '"minallowed":0' in html
+    assert '"yaxis.maxallowed":112' in html
+    assert '"yaxis.maxallowed":10500' in html
+    assert '"spikemode":"across"' in html
+    assert 'event.key!=="Backspace"' in html
+    assert "active.isContentEditable" in html
+    assert "/^(INPUT|TEXTAREA|SELECT)$/.test(active.tagName)" in html
+    assert "event.preventDefault()" in html
+    assert "Plotly.relayout(activeChart,{shapes:updated})" in html
+    assert "threshold_ref" in html
+    assert html.count("Tip: Scroll to zoom") == 2
+    assert "plotly_relayout" in html
     assert "Opportunity map data table (accessible alternative)" in html
     assert "Launch trend data table (accessible alternative)" in html
     assert "known commercial launch-vehicle records" in html
@@ -68,12 +86,20 @@ def test_dashboard_renders_recommendations_charts_and_offline_alternatives(clien
     assert "Annual Total" in html
     assert "By Purpose" in html
     assert "Cumulative" in html
-    assert "2015\\u20132023" in html
-    assert "2019\\u20132023" in html
+    assert "2005\\u20132019" in html
+    assert "2020\\u20132023" in html
     assert "All years" in html
     assert "Peak year:" in html
-    assert "Partial year (snapshot cutoff)" in html
+    assert "2023*" in html
+    assert "*2023: Partial year — snapshot cutoff on 1 May 2023." in html
+    assert '"hovermode":"x unified"' in html
+    assert '"texttemplate":"%{y}"' in html
+    assert '"textposition":"outside"' in html
+    assert '"cliponaxis":false' in html
     assert "2023 (to 1 May)" in html
+    assert '"initialTimeframe": "All years"' in html
+    assert '"xRange": [-0.5' in html
+    assert '"yCeilings": {"Annual Total":' in html
     assert "Top-2 provider share:" in html
     assert " | HHI:" in html
     assert " commercial records; " not in html
@@ -85,6 +111,17 @@ def test_dashboard_renders_recommendations_charts_and_offline_alternatives(clien
         "cdn.plot.ly", "googleapis", "unpkg", "jsdelivr",
     ))
     assert client.get("/static/js/plotly.min.js").status_code == 200
+
+
+def test_trend_timeframes_follow_filtered_year_range(client):
+    response = client.get("/?launch_date=2021")
+    html = response.get_data(as_text=True)
+
+    assert response.status_code == 200
+    assert "2020\\u20132021" in html
+    assert "2005\\u20132019" not in html
+    assert "2023\\u2013" not in html
+    assert "*2023: Partial year" not in html
 
 
 def test_satellite_browser_defaults_to_all_records_and_paginates(client):
