@@ -195,6 +195,9 @@ def test_detail_vehicle_and_operator_profiles_render(client):
     assert "Source provenance" in detail_html
 
     vehicle_url = "/profiles/vehicle/{}".format(quote(record["launch_vehicle"], safe=""))
+    assert '<dt>Launch vehicle</dt><dd><a href="{}">{}</a></dd>'.format(
+        vehicle_url, record["launch_vehicle"]
+    ) in detail_html
     vehicle_response = client.get(vehicle_url)
     assert vehicle_response.status_code == 200
     assert "Associated satellites" in vehicle_response.get_data(as_text=True)
@@ -202,11 +205,53 @@ def test_detail_vehicle_and_operator_profiles_render(client):
     assert "Operator country" in vehicle_response.get_data(as_text=True)
 
     operator_url = "/profiles/operator/{}".format(quote(record["operator_owner"], safe=""))
+    assert '<dt>Operator / owner</dt><dd><a href="{}">{}</a></dd>'.format(
+        operator_url, record["operator_owner"]
+    ) in detail_html
     operator_response = client.get(operator_url)
     assert operator_response.status_code == 200
     assert "Associated satellites" in operator_response.get_data(as_text=True)
     assert "Launch site" in operator_response.get_data(as_text=True)
     assert "unknown of" in operator_response.get_data(as_text=True)
+
+
+def test_vehicle_profile_links_operator_names_with_slashes(client):
+    records = query_matching_records(apply_default_mass=False)["rows"]
+    record = next(
+        row for row in records
+        if row["launch_vehicle"] and row["operator_owner"] and "/" in row["operator_owner"]
+    )
+    vehicle_url = "/profiles/vehicle/{}".format(quote(record["launch_vehicle"], safe=""))
+    response = client.get(vehicle_url)
+    html = response.get_data(as_text=True)
+    operator_url = "/profiles/operator/{}".format(
+        quote(record["operator_owner"], safe="/")
+    )
+
+    assert response.status_code == 200
+    assert '<th scope="col">Operator / owner</th>' in html
+    assert 'href="{}"'.format(operator_url) in html
+    assert record["operator_owner"] in html
+    assert client.get(operator_url).status_code == 200
+
+
+def test_operator_profile_links_launch_vehicles_instead_of_operator_column(client):
+    records = query_matching_records(apply_default_mass=False)["rows"]
+    record = next(
+        row for row in records
+        if row["launch_vehicle"] and row["operator_owner"]
+    )
+    operator_url = "/profiles/operator/{}".format(quote(record["operator_owner"], safe=""))
+    response = client.get(operator_url)
+    html = response.get_data(as_text=True)
+    vehicle_url = "/profiles/vehicle/{}".format(quote(record["launch_vehicle"], safe=""))
+
+    assert response.status_code == 200
+    assert '<th scope="col">Launch vehicle</th>' in html
+    assert '<th scope="col">Operator / owner</th>' not in html
+    assert 'href="{}"'.format(vehicle_url) in html
+    assert record["launch_vehicle"] in html
+    assert client.get(vehicle_url).status_code == 200
 
 
 def test_health_uses_database_health_threshold(client, tmp_path):

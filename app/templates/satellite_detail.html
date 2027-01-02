@@ -10,11 +10,9 @@
   <h2 id="record-fields">Audited UCS fields</h2>
   <dl class="detail-list">
     {% for field, label in detail_fields %}
-    <dt>{{ label }}</dt><dd>{{ record[field] if record[field] is not none and record[field] != "" else "Unknown" }}</dd>
+    <dt>{{ label }}</dt><dd>{% if field == "launch_vehicle" and record[field] %}<a href="{{ url_for('web.vehicle_profile', vehicle_name=record[field]) }}">{{ record[field] }}</a>{% elif field == "operator_owner" and record[field] %}<a href="{{ url_for('web.operator_profile', operator_name=record[field]) }}">{{ record[field] }}</a>{% else %}{{ record[field] if record[field] is not none and record[field] != "" else "Unknown" }}{% endif %}</dd>
     {% endfor %}
     <dt>Source row</dt><dd>{{ record.source_row if record.source_row is not none else "Unknown" }}</dd>
   </dl>
-  {% if record.launch_vehicle %}<p><a href="{{ url_for('web.vehicle_profile', vehicle_name=record.launch_vehicle) }}">View launch-vehicle profile</a></p>{% endif %}
-  {% if record.operator_owner %}<p><a href="{{ url_for('web.operator_profile', operator_name=record.operator_owner) }}">View operator profile</a></p>{% endif %}
 </section>
 {% endblock %}

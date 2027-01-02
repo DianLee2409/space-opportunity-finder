@@ -27,12 +27,17 @@
   <h2 id="associated-records">Associated satellites</h2>
   <div class="table-wrap"><table>
     <caption>{{ profile.total }} associated records; unknown values remain explicit.</caption>
-    <thead><tr><th scope="col">Satellite</th><th scope="col">Mass (kg)</th><th scope="col">Orbit</th><th scope="col">Purpose</th><th scope="col">Operator / owner</th><th scope="col">Operator country</th><th scope="col">Launch site</th></tr></thead>
+    <thead><tr><th scope="col">Satellite</th><th scope="col">Mass (kg)</th><th scope="col">Orbit</th><th scope="col">Purpose</th><th scope="col">{% if profile.entity_type == "launch_vehicle" %}Operator / owner{% else %}Launch vehicle{% endif %}</th><th scope="col">Operator country</th><th scope="col">Launch site</th></tr></thead>
     <tbody>{% for row in profile.records %}<tr>
       <th scope="row"><a href="{{ url_for('web.satellite_detail', satellite_id=row.satellite_id) }}">{{ row.satellite_name }}</a></th>
       <td>{{ row.launch_mass_kg if row.launch_mass_kg is not none else "Unknown" }}</td>
       <td>{{ row.class_of_orbit or "Unknown" }}{% if row.type_of_orbit %} · {{ row.type_of_orbit }}{% endif %}</td>
-      <td>{{ row.purpose or "Unknown" }}</td><td>{{ row.operator_owner or "Unknown" }}</td>
+      <td>{{ row.purpose or "Unknown" }}</td>
+      {% if profile.entity_type == "launch_vehicle" %}
+      <td>{% if row.operator_owner %}<a href="{{ url_for('web.operator_profile', operator_name=row.operator_owner) }}">{{ row.operator_owner }}</a>{% else %}Unknown{% endif %}</td>
+      {% else %}
+      <td>{% if row.launch_vehicle %}<a href="{{ url_for('web.vehicle_profile', vehicle_name=row.launch_vehicle) }}">{{ row.launch_vehicle }}</a>{% else %}Unknown{% endif %}</td>
+      {% endif %}
       <td>{{ row.operator_country or "Unknown" }}</td><td>{{ row.launch_site or "Unknown" }}</td>
     </tr>{% endfor %}</tbody>
   </table></div>
